@@ -30,6 +30,7 @@
 
 ## 最近验证
 
+- 2026-12-06 21:30：第三方加强内容改动定位完成。用 PvfStudio2 导出双方 PVF 的 equipment/ 子树（我们 121454 文件、修改版 123606 文件），MD5 比对证实 121452 个同名文件完全相同、仅 2 个注册表/名称表改动、新增 2152 个领主粉装备/特效文件、0 删除。更正此前「字节块比对」得出的「不同源」误判：PVF 重打包后字节全变，应以内部文件比对为准。改动清单写入 `docs/research/07-第三方改动清单.md`。掉率/任务材料改动尚未定位（不在 equipment/ 内）。工具已停止，未改动我们项目 PVF。
 - 2026-12-06 21:05：查清另外两个 ImagePacks 目录用途。客户端有 `ImagePacks/`（1 个 NPK）、`ImagePacks2/`（1053 个）、`ImagePacks4/`（79 个），三者都在 `localpackage.lst` 清单中明确标注，都是正式资源目录。三个目录 NPK 格式相同（都是 `NeoplePack_Bill`，同一 XOR 密钥可解密，SHA-256 校验均匹配），社区「ImagePacks4 加密版」说法在本客户端不成立。结论补入 `docs/research/05-NPK资源补丁机制.md`。
 - 2026-12-06 20:55：查清客户端如何「指定」NPK。`localpackage.lst` 是 1183 个官方资源的带哈希更新/校验清单，其中**没有** `Z(去红X补丁).NPK`；`DNF.exe` 含 `ImagePacks2\` 路径和 `WM_RELOAD_ADVERTISE_NPK` 重载消息。结论：客户端直接扫描 `ImagePacks2/` 目录加载所有 NPK，不需要清单或配置指定，文件名与放置位置就是「指定」方式。补入 `docs/research/05-NPK资源补丁机制.md`。
 - 2026-12-06 20:40：NPK 机制研究完成。本机实证：当前客户端与 E 盘 S2A3 客户端结构几乎一致，唯一差异是后者 `ImagePacks2/` 多一个 `Z透明结算.NPK`（2.7 MB）；用 Python 解析 NPK 格式成功解出两个 Z 补丁的内部 IMG 路径（去红X 改 `sprite/interface/base.img`，透明结算改 `sprite/interface/newresult/` 下 12 个结算贴图），两者 SHA-256 校验均匹配。结论：加入 NPK 只需复制文件到 `ImagePacks2/`，不需改 PVF 或其他文件。知识沉淀于 `docs/research/05-NPK资源补丁机制.md`。

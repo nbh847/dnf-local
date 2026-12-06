@@ -38,6 +38,8 @@ DNF 70 版本 S2A3 单机版的本地研究项目。目标是搞清这套端怎�
 - [PVF 内容地图](docs/research/03-PVF内容地图.md)
 - [PVF 编辑回写验证](docs/research/04-PVF编辑回写验证.md)
 - [NPK 资源补丁机制](docs/research/05-NPK资源补丁机制.md)
+- [第三方加强内容评估](docs/research/06-第三方加强内容评估.md)
+- [第三方改动清单](docs/research/07-第三方改动清单.md)
 
 ## 许可
 
