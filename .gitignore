@@ -1,0 +1,33 @@
+# OS & Editor
+.DS_Store
+*.swp
+.idea/
+.vscode/
+
+# Secrets & Local Env
+.env
+.env.*
+!.env.example
+
+# AI Working Artifacts & Local Config
+.tmp/
+.claude/settings.local.json
+
+# Local research artifacts (extracted PVF contents, backups, logs)
+docs/research/extracted/
+*.bak
+
+# Game installation (large binaries, not tracked)
+S2A3单机版/
+
+# Large binary game assets and backups
+*.pvf
+*.npk
+*.img
+*.sqlite
+*.db
+pvf-backup/
+pvf-export/
+pvf-export-skill/
+*.log
+*.trc
