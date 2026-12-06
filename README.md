@@ -41,6 +41,11 @@ DNF 70 版本 S2A3 单机版的本地研究项目。目标是搞清这套端怎�
 - [第三方加强内容评估](docs/research/06-第三方加强内容评估.md)
 - [第三方改动清单](docs/research/07-第三方改动清单.md)
 
+## 可复用脚本
+
+- `scripts/compare_pvf_exports.py`：对比两份 PVF 导出目录，找出新增/删除/改动的文件（判断 PVF 是否同源的唯一可靠方法）。
+- `scripts/npk_inspect.py`：解析 NPK 包，列出内部 IMG 并校验 SHA-256。
+
 ## 许可
 
 本项目中的文档与研究代码采用 [MIT 许可证](LICENSE)，版权归 nbh847 所有。
