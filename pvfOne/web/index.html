@@ -53,6 +53,15 @@
   .menu-dropdown button .key { color: var(--text-dim); font-size: 10px; }
   .menu-dropdown button:hover .key { color: #101018aa; }
   .menu-sep { height: 1px; background: var(--border); margin: 5px 4px; }
+  .recent-item {
+    display: block; width: 100%; background: none; border: none; color: var(--text);
+    padding: 6px 10px; border-radius: 5px; cursor: pointer; font-size: 11px;
+    font-family: var(--font); text-align: left; max-width: 260px;
+  }
+  .recent-item:hover { background: var(--accent); color: #101018; }
+  .recent-item .rname { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .recent-item .rpath { display: block; color: var(--text-dim); font-size: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .recent-item:hover .rpath { color: #101018aa; }
 
   /* 顶栏 */
   .topbar {
@@ -162,6 +171,11 @@
       <div class="menu-label">文件</div>
       <div class="menu-dropdown">
         <button onclick="openPvf()">打开 PVF...<span class="key">Ctrl+O</span></button>
+        <div class="menu-sep"></div>
+        <div style="padding:4px 10px;color:var(--text-dim);font-size:10px">最近打开</div>
+        <div id="recent-list"></div>
+        <button onclick="clearRecent()">清除最近记录</button>
+        <div class="menu-sep"></div>
         <button onclick="saveAs()">另存为...<span class="key">Ctrl+S</span></button>
         <button onclick="exportFile()">导出选中文件...</button>
         <button onclick="exportDir()">导出整个目录...</button>
@@ -290,19 +304,43 @@ function setStatus(text, ok=false) {
   document.getElementById('status-dot').classList.toggle('ok', ok);
 }
 
-// 打开 PVF（pywebview 提供原生文件对话框）
-async function openPvf() {
-  const result = await window.pywebview.api.open_file();
-  if (!result) return;
-  const r = await api('/open', 'POST', {path: result});
-  if (r.error) { toast('打开失败: ' + r.error); return; }
-  setStatus(`${result.split(/[\\/]/).pop()} | ${r.files} 文件`, true);
+// 通用打开 PVF（供文件对话框与「最近打开」共用）
+async function openPvfPath(path) {
+  const r = await api('/open', 'POST', {path});
+  if (r.error) { toast('打开失败: ' + r.error); setStatus('打开失败: ' + r.error); return; }
+  setStatus(`${path.split(/[\\/]/).pop()} | ${r.files} 文件`, true);
   document.getElementById('tree').innerHTML = '<div class="empty-state">加载中...</div>';
   const files = (await api('/files?limit=0')).files;
   window.__allFiles = files;
   window.__flatMode = false;
   renderTree();
+  loadRecent();  // 刷新最近打开列表
   toast(`已打开 ${r.files} 个文件`);
+}
+// 打开 PVF（pywebview 原生文件对话框）
+async function openPvf() {
+  const result = await window.pywebview.api.open_file();
+  if (result) await openPvfPath(result);
+}
+// 最近打开
+async function loadRecent() {
+  const r = await api('/recent');
+  const box = document.getElementById('recent-list');
+  if (!box) return;
+  box.innerHTML = '';
+  (r.items || []).forEach(it => {
+    const btn = document.createElement('button');
+    btn.className = 'recent-item';
+    btn.title = it.path;
+    btn.innerHTML = `<span class="rname">${it.name}</span><span class="rpath">${it.path}</span>`;
+    btn.onclick = () => { document.querySelectorAll('.menu').forEach(m=>m.classList.remove('open')); openPvfPath(it.path); };
+    box.appendChild(btn);
+  });
+}
+async function clearRecent() {
+  await api('/recent/clear', 'POST', {});
+  loadRecent();
+  toast('已清除最近记录');
 }
 
 // 构建目录树（前端）
@@ -397,17 +435,26 @@ function selectRow(row) {
 }
 async function openFile(path) {
   currentPath = path;
-  const r = await api('/file?path=' + encodeURIComponent(path));
+  const r = await api('/file?path=' + encodeURIComponent(path) + '&max_bytes=65536');
   if (r.error) { toast('读取失败: ' + r.error); return; }
   const name = path.split('/').pop();
   document.getElementById('content-title').textContent = name;
-  document.getElementById('content-meta').innerHTML = `<span>路径 <b>${path}</b></span><span>大小 <b>${r.size} 字节</b></span>`;
+  const truncTip = r.truncated ? `<span style="color:var(--orange)">已截断，仅显示前 64KB（完整内容请用「导出文件」）</span>` : '';
+  document.getElementById('content-meta').innerHTML = `<span>路径 <b>${path}</b></span><span>大小 <b>${r.size.toLocaleString()} 字节</b></span>${truncTip}`;
   const v = document.getElementById('viewer');
+  v.className = hexMode ? 'hex' : '';
   if (hexMode) {
-    v.className = 'hex';
-    v.textContent = r.base64 ? '' : await hexView(path);
+    // HEX 视图：单独请求 base64（带截断），保证字节精确
+    const br = await api('/file?path=' + encodeURIComponent(path) + '&base64=1&max_bytes=65536');
+    const bin = atob(br.base64);
+    const lines = [];
+    for (let i=0; i<bin.length; i+=16) {
+      let hex='', asc='';
+      for (let j=0;j<16;j++) { const b=bin.charCodeAt(i+j); if (!isNaN(b)) {hex+=b.toString(16).padStart(2,'0').toUpperCase()+' '; asc+=(b>=32&&b<127)?String.fromCharCode(b):'.';} }
+      lines.push(i.toString(16).padStart(8,'0').toUpperCase()+'  '+hex.padEnd(47,' ')+' '+asc);
+    }
+    v.textContent = lines.join('\n');
   } else {
-    v.className = '';
     v.textContent = r.content;
   }
 }
@@ -571,6 +618,7 @@ api('/status').then(r => {
   if (r.opened) {
     api('/files?limit=0').then(f => { window.__allFiles = f.files; window.__flatMode = false; renderTree(); });
   }
+  loadRecent();
 });
 </script>
 </body>

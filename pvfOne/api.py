@@ -18,13 +18,58 @@ from __future__ import annotations
 import argparse
 import base64
 import json
+import os
 import threading
+import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
 from pvf_core import PVFFile
 
 _state = {'pvf': None, 'path': None}
+
+# 最近打开记录（存用户目录，exe 打包后 _MEIPASS 只读）
+RECENT_DIR = Path.home() / '.pvfone'
+RECENT_FILE = RECENT_DIR / 'recent.json'
+RECENT_MAX = 12
+_recent_lock = threading.Lock()
+
+
+def load_recent() -> list[dict]:
+    try:
+        if RECENT_FILE.exists():
+            data = json.loads(RECENT_FILE.read_text(encoding='utf-8'))
+            return data if isinstance(data, list) else []
+    except Exception:
+        pass
+    return []
+
+
+def save_recent(items: list[dict]) -> None:
+    try:
+        RECENT_DIR.mkdir(parents=True, exist_ok=True)
+        RECENT_FILE.write_text(json.dumps(items, ensure_ascii=False, indent=2), encoding='utf-8')
+    except Exception:
+        pass
+
+
+def add_recent(path: str) -> list[dict]:
+    """记录最近打开，返回更新后的列表。去重，最新在前。"""
+    with _recent_lock:
+        items = load_recent()
+        items = [x for x in items if x.get('path') != path]
+        items.insert(0, {'path': path, 'name': Path(path).name, 'time': time.time()})
+        items = items[:RECENT_MAX]
+        save_recent(items)
+        return items
+
+
+def remove_recent(path: str) -> list[dict]:
+    with _recent_lock:
+        items = [x for x in load_recent() if x.get('path') != path]
+        save_recent(items)
+        return items
 
 
 def _json(obj, status=200):
@@ -69,6 +114,9 @@ class Handler(BaseHTTPRequestHandler):
         q = parse_qs(u.query)
         path = u.path
 
+        if path == '/api/recent':
+            return self._send({'items': load_recent()})
+
         if path == '/api/status':
             p = _state['pvf']
             return self._send({
@@ -106,13 +154,16 @@ class Handler(BaseHTTPRequestHandler):
             target = q.get('path', [''])[0]
             b64 = q.get('base64', ['0'])[0] == '1'
             enc = q.get('encoding', ['cp949'])[0]
+            max_bytes = int(q.get('max_bytes', ['0'])[0])  # 0 = 不截断
             try:
                 raw = p.read_bytes(target)
+                truncated = max_bytes > 0 and len(raw) > max_bytes
+                shown = raw[:max_bytes] if truncated else raw
                 if b64:
-                    return self._send({'path': target, 'size': len(raw),
-                                       'base64': base64.b64encode(raw).decode('ascii')})
-                return self._send({'path': target, 'size': len(raw),
-                                   'content': raw.decode(enc, 'replace')})
+                    return self._send({'path': target, 'size': len(raw), 'truncated': truncated,
+                                       'base64': base64.b64encode(shown).decode('ascii')})
+                return self._send({'path': target, 'size': len(raw), 'truncated': truncated,
+                                   'content': shown.decode(enc, 'replace')})
             except Exception as e:
                 return self._send({'error': str(e)}, 404)
 
@@ -132,13 +183,24 @@ class Handler(BaseHTTPRequestHandler):
 
         if path == '/api/open':
             target = b.get('path', '')
+            if not target:
+                return self._send({'error': '路径不能为空'}, 400)
+            if not os.path.isfile(target):
+                return self._send({'error': f'文件不存在: {target}'}, 404)
             try:
-                _state['pvf'] = PVFFile(target)
-                _state['path'] = target
-                return self._send({'opened': True, 'path': target,
-                                   'files': len(_state['pvf'].entries)})
+                new_pvf = PVFFile(target)
             except Exception as e:
-                return self._send({'error': str(e)}, 400)
+                return self._send({'error': f'打开失败: {e}'}, 400)
+            _state['pvf'] = new_pvf
+            _state['path'] = target
+            recent = add_recent(target)
+            return self._send({'opened': True, 'path': target,
+                               'files': len(new_pvf.entries), 'recent': recent})
+
+        if path == '/api/recent/clear':
+            with _recent_lock:
+                save_recent([])
+            return self._send({'ok': True})
 
         p = _state['pvf']
         if not p:

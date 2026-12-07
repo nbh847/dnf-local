@@ -10,6 +10,7 @@ import json
 import re
 import threading
 import unittest
+import urllib.error
 import urllib.parse
 import urllib.request
 from http.server import ThreadingHTTPServer
@@ -110,6 +111,44 @@ class TestWebUIApiCORS(unittest.TestCase):
         r = urllib.request.urlopen(req, timeout=5)
         self.assertEqual(r.status, 204)
         self.assertEqual(r.headers.get('Access-Control-Allow-Methods'), 'GET, POST, OPTIONS')
+
+    def test_open_nonexistent_path(self):
+        def post(p, o):
+            req = urllib.request.Request(self.base + p, method='POST',
+                data=json.dumps(o).encode(), headers={'Content-Type':'application/json'})
+            try:
+                return json.loads(urllib.request.urlopen(req, timeout=5).read().decode())
+            except urllib.error.HTTPError as e:
+                return json.loads(e.read().decode())
+        r = post('/api/open', {'path': 'D:/不存在的路径/xxx.pvf'})
+        self.assertIn('error', r)
+        self.assertIn('不存在', r['error'])
+
+    def test_recent_record(self):
+        def post(p, o):
+            req = urllib.request.Request(self.base + p, method='POST',
+                data=json.dumps(o).encode(), headers={'Content-Type':'application/json'})
+            return json.loads(urllib.request.urlopen(req, timeout=30).read().decode())
+        def get(p):
+            return json.loads(urllib.request.urlopen(self.base + p, timeout=10).read().decode())
+        post('/api/open', {'path': str(SAMPLE_PVF)})
+        items = get('/api/recent')['items']
+        self.assertTrue(any(it['path'] == str(SAMPLE_PVF) for it in items))
+        # 清除
+        post('/api/recent/clear', {})
+        self.assertEqual(get('/api/recent')['items'], [])
+
+    def test_file_max_bytes(self):
+        def post(p, o):
+            req = urllib.request.Request(self.base + p, method='POST',
+                data=json.dumps(o).encode(), headers={'Content-Type':'application/json'})
+            return json.loads(urllib.request.urlopen(req, timeout=30).read().decode())
+        post('/api/open', {'path': str(SAMPLE_PVF)})
+        r = json.loads(urllib.request.urlopen(
+            self.base + '/api/file?path=equipment/equipment.lst&max_bytes=1000', timeout=30).read().decode())
+        self.assertEqual(r['size'], 2626822)
+        self.assertTrue(r['truncated'])
+        self.assertLessEqual(len(r['content']), 1200)
 
     def test_frontend_flow(self):
         # Web 前端完整流程：open -> files -> file
