@@ -138,16 +138,32 @@ class PVFFile:
     def read_text(self, path: str, encoding: str = 'cp949') -> str:
         return self.read_bytes(path).decode(encoding, 'replace')
 
+    # 文本类扩展名：内容搜索默认只搜这些，避免遍历 22 万个二进制块（慢）
+    TEXT_EXTS = {'.etc', '.lst', '.txt', '.tbl', '.str', '.nut', '.cfg', '.ini',
+                 '.chn', '.kor', '.jpn', '.def', '.xml', '.list', '.log'}
+
     def search_content(self, keyword: str, prefix: str = '', limit: int = 100,
-                       encoding: str = 'cp949') -> list[str]:
-        """在文件内容里搜索关键字（pvfUtility 强项）。返回匹配的文件路径。"""
-        kw = keyword.encode('utf-8')  # 数字/ASCII 关键字用字节匹配最快
+                       encoding: str = 'cp949', text_only: bool = True) -> list[str]:
+        """在文件内容里搜索关键字（pvfUtility 强项）。返回匹配的文件路径。
+
+        text_only=True（默认）只搜文本类文件（约 363 个，<1 秒），
+        设 False 才遍历全部 224573 个文件（约 19 秒）。
+        """
+        kw = keyword.encode('utf-8')
+        kw2 = keyword.encode(encoding, 'replace')
         results = []
+        candidates = []
         for e in self.entries:
             if prefix and not e.path.startswith(prefix):
                 continue
+            if text_only:
+                dot = e.path.rfind('.')
+                if dot < 0 or e.path[dot:].lower() not in self.TEXT_EXTS:
+                    continue
+            candidates.append(e)
+        for e in candidates:
             raw = self.read_bytes(e.path)
-            if kw in raw or keyword.encode(encoding, 'replace') in raw:
+            if kw in raw or kw2 in raw:
                 results.append(e.path)
                 if len(results) >= limit:
                     break

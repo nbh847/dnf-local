@@ -96,8 +96,9 @@ class Handler(BaseHTTPRequestHandler):
             kw = q.get('keyword', [''])[0]
             prefix = q.get('prefix', [''])[0]
             limit = int(q.get('limit', ['100'])[0])
+            text_only = q.get('text_only', ['1'])[0] != '0'
             try:
-                return self._send({'files': p.search_content(kw, prefix, limit)})
+                return self._send({'files': p.search_content(kw, prefix, limit, text_only=text_only)})
             except Exception as e:
                 return self._send({'error': str(e)}, 400)
 

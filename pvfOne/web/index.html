@@ -300,6 +300,7 @@ async function openPvf() {
   document.getElementById('tree').innerHTML = '<div class="empty-state">加载中...</div>';
   const files = (await api('/files?limit=0')).files;
   window.__allFiles = files;
+  window.__flatMode = false;
   renderTree();
   toast(`已打开 ${r.files} 个文件`);
 }
@@ -326,6 +327,7 @@ function renderTree() {
   const tree = document.getElementById('tree');
   tree.innerHTML = '';
   if (!window.__allFiles) return;
+  if (window.__flatMode) { renderFlat(window.__allFiles); return; }
   const root = buildTree(window.__allFiles);
   const filter = document.getElementById('path-filter').value.trim().toLowerCase();
   for (const [name, node] of Object.entries(root.dirs).sort()) {
@@ -337,6 +339,12 @@ function renderTree() {
     tree.appendChild(makeFile(f, f, 0));
   }
 }
+// 平铺渲染搜索/筛选结果：直接列出文件完整路径，不按 / 拆成目录
+function renderFlat(files) {
+  const tree = document.getElementById('tree');
+  tree.innerHTML = '';
+  files.forEach(f => tree.appendChild(makeFile(f, f, 0)));
+}
 function makeDir(name, node, depth, fullPath) {
   const wrap = document.createElement('div');
   const row = document.createElement('div');
@@ -347,13 +355,27 @@ function makeDir(name, node, depth, fullPath) {
   row.innerHTML = `${indent}<span class="tree-caret">▶</span><span class="tree-icon">📁</span><span class="tree-name">${name}</span><span class="tree-desc">${cn||'目录'}</span>`;
   const children = document.createElement('div');
   children.style.display = 'none';
-  row.onclick = (e) => { e.stopPropagation(); selectRow(row); children.style.display = children.style.display==='none'?'block':'none'; row.querySelector('.tree-caret').classList.toggle('open'); };
+  let loaded = false;
+  row.onclick = (e) => {
+    e.stopPropagation();
+    selectRow(row);
+    const open = children.style.display === 'none';
+    children.style.display = open ? 'block' : 'none';
+    row.querySelector('.tree-caret').classList.toggle('open', open);
+    // 懒加载：首次展开时填充子节点（合并在此，避免 stopPropagation 阻断事件委托）
+    if (open && !loaded) {
+      loaded = true;
+      for (const [sname, sub] of Object.entries(node.dirs).sort()) {
+        children.appendChild(makeDir(sname, sub, depth + 1, fullPath + '/' + sname));
+      }
+      for (const f of node.files.sort()) {
+        children.appendChild(makeFile(f, f, depth + 1));
+      }
+    }
+  };
   wrap.appendChild(row); wrap.appendChild(children);
-  row._loaded = false;
-  row._children = children;
-  row._node = node;
-  row._depth = depth+1;
-  row._prefix = fullPath;
+  row._children = children;      // 供折叠全部使用
+  row.dataset.isdir = '1';
   return wrap;
 }
 function makeFile(path, name, depth) {
@@ -373,20 +395,6 @@ function selectRow(row) {
   document.querySelectorAll('.tree-item.selected').forEach(x=>x.classList.remove('selected'));
   row.classList.add('selected');
 }
-// 懒加载子目录
-document.getElementById('tree').addEventListener('click', function(e){
-  const row = e.target.closest('.tree-item');
-  if (!row || !row._children || row._loaded) return;
-  row._loaded = true;
-  const node = row._node, depth = row._depth, prefix = row._prefix;
-  for (const [name, sub] of Object.entries(node.dirs).sort()) {
-    row._children.appendChild(makeDir(name, sub, depth, prefix+'/'+name));
-  }
-  for (const f of node.files.sort()) {
-    row._children.appendChild(makeFile(f, f, depth));
-  }
-});
-
 async function openFile(path) {
   currentPath = path;
   const r = await api('/file?path=' + encodeURIComponent(path));
@@ -418,19 +426,32 @@ async function hexView(path) {
 function doSearch(content=false) {
   const kw = document.getElementById('search').value.trim();
   if (!kw) { toast('请输入搜索词'); return; }
+  if (content) {
+    setStatus('正在搜索文件内容...');
+    toast('内容搜索中...');
+  }
   const ep = content ? '/search-content?keyword=' : '/search?keyword=';
-  api(ep + encodeURIComponent(kw) + '&limit=500').then(r => {
-    const files = r.files || [];
-    window.__allFiles = files;
-    renderTree();
-    setStatus(`搜索 "${kw}" -> ${files.length} 结果`);
-    toast(`找到 ${files.length} 个结果`);
-  });
+  const url = ep + encodeURIComponent(kw) + '&limit=500';
+  setTimeout(() => {
+    api(url).then(r => {
+      const files = r.files || [];
+      window.__allFiles = files;
+      window.__flatMode = true;
+      renderTree();
+      setStatus(`搜索 "${kw}" -> ${files.length} 结果${content ? '（文本类文件）' : ''}`);
+      toast(`找到 ${files.length} 个结果`);
+    }).catch(e => { toast('搜索失败: ' + e); });
+  }, content ? 50 : 0);
 }
 function clearSearch() {
   document.getElementById('search').value = '';
   document.getElementById('path-filter').value = '';
-  api('/files?limit=0').then(r => { window.__allFiles = r.files; renderTree(); });
+  document.getElementById('type-filter').value = '';
+  api('/files?limit=0').then(r => {
+    window.__allFiles = r.files;
+    window.__flatMode = false;
+    renderTree();
+  });
 }
 
 // 事件绑定
@@ -444,6 +465,7 @@ document.getElementById('type-filter').onchange = e => {
   if (!ext) { clearSearch(); return; }
   api('/files?limit=0').then(r => {
     window.__allFiles = r.files.filter(f => f.endsWith(ext));
+    window.__flatMode = true;
     renderTree(); setStatus(`类型 ${ext} -> ${window.__allFiles.length} 文件`);
   });
 };
@@ -467,7 +489,7 @@ async function exportFile() {
 }
 async function exportDir() {
   const sel = document.querySelector('.tree-item.selected');
-  if (!sel || !sel.dataset.path || !sel.querySelector('.tree-caret')) { toast('请先选中一个目录'); return; }
+  if (!sel || !sel.dataset.path || sel.dataset.isdir !== '1') { toast('请先选中一个目录'); return; }
   const dir = sel.dataset.path;
   const r = await api('/files?prefix=' + encodeURIComponent(dir + '/'));
   const files = r.files;
@@ -495,28 +517,35 @@ function setView(hex) {
   if (currentPath) openFile(currentPath);
 }
 function collapseAll() {
-  document.querySelectorAll('.tree-caret.open').forEach(c => {
-    c.classList.remove('open');
-    c.parentElement.parentElement.querySelector(':scope > div:not(.tree-item)').style.display = 'none';
+  let n = 0;
+  document.querySelectorAll('.tree-item[data-isdir="1"]').forEach(row => {
+    const caret = row.querySelector('.tree-caret');
+    if (caret.classList.contains('open')) {
+      caret.classList.remove('open');
+      if (row._children) row._children.style.display = 'none';
+      n++;
+    }
   });
-  toast('已折叠全部');
+  toast(`已折叠 ${n} 个目录`);
 }
 function showStats() {
-  if (!window.__allFiles) { toast('请先打开 PVF'); return; }
-  const counts = {};
-  window.__allFiles.forEach(f => {
-    const dot = f.lastIndexOf('.');
-    const ext = dot >= 0 ? f.slice(dot).toLowerCase() : '(无)';
-    counts[ext] = (counts[ext]||0)+1;
-  });
-  const top = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,10);
-  const lines = top.map(([e,n]) => `${e.padEnd(8)} ${n}`).join('\n');
-  api('/status').then(r => {
+  // 统计整个 PVF，不受当前筛选影响
+  api('/files?limit=0').then(r => {
+    const all = r.files;
+    if (!all.length) { toast('请先打开 PVF'); return; }
+    const counts = {};
+    all.forEach(f => {
+      const dot = f.lastIndexOf('.');
+      const ext = dot >= 0 ? f.slice(dot).toLowerCase() : '(无)';
+      counts[ext] = (counts[ext]||0)+1;
+    });
+    const top = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,10);
+    const lines = top.map(([e,n]) => `${e.padEnd(8)} ${n}`).join('\n');
     document.getElementById('content-title').textContent = 'PVF 统计信息';
-    document.getElementById('content-meta').innerHTML = `<span>总文件 <b>${window.__allFiles.length}</b></span>`;
+    document.getElementById('content-meta').innerHTML = `<span>总文件 <b>${all.length}</b></span>`;
     const v = document.getElementById('viewer');
     v.className = '';
-    v.textContent = `文件总数: ${window.__allFiles.length}\n\n扩展名分布 (Top 10):\n${lines}`;
+    v.textContent = `文件总数: ${all.length}\n\n扩展名分布 (Top 10):\n${lines}`;
   });
 }
 function filterType() {
@@ -540,7 +569,7 @@ function showAbout() {
 api('/status').then(r => {
   setStatus(r.opened ? `已打开 ${r.files} 文件` : '未打开 PVF', r.opened);
   if (r.opened) {
-    api('/files?limit=0').then(f => { window.__allFiles = f.files; renderTree(); });
+    api('/files?limit=0').then(f => { window.__allFiles = f.files; window.__flatMode = false; renderTree(); });
   }
 });
 </script>

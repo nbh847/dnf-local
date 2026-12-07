@@ -108,7 +108,7 @@ cd pvfOne
 - `api.py`：本地 HTTP API（含 CORS，供 Web 前端与 AI agent）
 - `cli.py`：命令行
 - `main.py`：统一入口
-- `tests/`：62 项测试（core / gui / api / cli / main / webui）
+- `tests/`：65 项测试（core / gui / api / cli / main / webui）
 
 ## 约束
 

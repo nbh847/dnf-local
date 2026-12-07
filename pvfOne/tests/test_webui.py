@@ -47,6 +47,23 @@ class TestWebUIAssets(unittest.TestCase):
         # 但菜单里必须有「打开 PVF...」
         self.assertIn('打开 PVF...', text)
 
+    def test_tree_lazy_load_in_onclick(self):
+        # 懒加载必须合并进目录行的 onclick（不能用事件委托，会被 stopPropagation 阻断）
+        text = INDEX.read_text(encoding='utf-8')
+        self.assertNotIn("document.getElementById('tree').addEventListener('click'", text)
+        self.assertIn('if (open && !loaded)', text)
+
+    def test_flat_mode_for_search(self):
+        # 搜索/筛选结果应平铺显示，不套目录
+        text = INDEX.read_text(encoding='utf-8')
+        self.assertIn('window.__flatMode = true', text)
+        self.assertIn('function renderFlat', text)
+
+    def test_stats_uses_full_list(self):
+        # 统计信息必须从 API 取全量，不能用筛选后的列表
+        text = INDEX.read_text(encoding='utf-8')
+        self.assertIn("api('/files?limit=0').then(r => {\n    const all = r.files;", text)
+
     def test_all_element_refs_valid(self):
         # JS 里 getElementById 引用的元素必须都存在
         import re
