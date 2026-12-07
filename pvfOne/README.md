@@ -79,8 +79,11 @@ Python 虚拟环境在项目根 `.venv/`，所有 Python 操作用它：
 
 ```bash
 cd pvfOne
-../.venv/Scripts/python.exe -m PyInstaller --noconfirm --onefile --console \
+../.venv/Scripts/python.exe -m PyInstaller --noconfirm --onefile --windowed \
     --name pvfOne --distpath dist --workpath build --specpath . main.py
+
+# 用 --windowed 打包，双击打开 GUI 不会有控制台黑框。
+# CLI 子命令从命令行调用时输出仍正常；HTTP API 模式不受影响。
 ```
 
 ## 模块
