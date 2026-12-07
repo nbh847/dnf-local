@@ -21,7 +21,17 @@ pvfOne.exe --help                # 帮助
 
 ### 1. GUI（人工查看）
 
-双击 `pvfOne.exe`，或带 PVF 路径启动。左侧文件树、右侧内容区、搜索框、另存为按钮。
+双击 `pvfOne.exe`，或带 PVF 路径启动。
+
+- **左侧层级文件树**：按目录分层（43 个顶层目录），懒加载（展开才建子节点，22 万文件不卡），中文目录名（如 `equipment 装备`、`etc 杂项文件`），文件夹/文件图标。
+- **搜索**：按路径关键字查找，结果平铺显示；「清除」恢复目录树。
+- **类型筛选**：`.equ/.skl/.etc/.mob/.lst/.ani/.tbl/.twn/.nut` 快速筛选。
+- **右键菜单**：复制路径、导出文件。
+- **内容区**：文本视图 / HEX 十六进制视图切换，顶部显示文件大小、编号、CRC。
+- **文件菜单**：打开 PVF、另存为、导出选中文件。
+- **底部状态栏**：文件名、文件数、顶层目录数。
+
+样式参考 pvfStudio2 / pvfUtility 的文件树体验。
 
 ### 2. HTTP API（AI agent）
 
@@ -93,7 +103,7 @@ cd pvfOne
 - `api.py`：本地 HTTP API
 - `cli.py`：命令行
 - `main.py`：统一入口
-- `tests/`：34 项测试（core / gui / api / cli / main）
+- `tests/`：42 项测试（core / gui / api / cli / main）
 
 ## 约束
 

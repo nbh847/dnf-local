@@ -1,4 +1,8 @@
-"""pvfOne GUI：tkinter 原生窗口，方便人工查看 PVF。"""
+"""pvfOne GUI：tkinter 原生窗口，层级文件树 + 内容查看。
+
+参考 pvfStudio2/pvfUtility 的文件树体验：层级目录、中文显示名、图标、搜索、状态栏。
+224573 个文件用懒加载（展开目录时才建子节点），避免一次性建 22 万节点卡顿。
+"""
 
 from __future__ import annotations
 
@@ -7,57 +11,107 @@ from tkinter import ttk, filedialog, messagebox
 from pathlib import Path
 
 from pvf_core import PVFFile
+from dir_names import display_name
+
+FOLDER_ICON = '📁'
+FILE_ICON = '📄'
 
 
 class PvfOneGUI:
     def __init__(self, root: tk.Tk, initial: str | None = None):
         self.root = root
         self.root.title('pvfOne - PVF 查看器')
-        self.root.geometry('1200x760')
+        self.root.geometry('1360x820')
         self.pvf: PVFFile | None = None
-        self.tree_items: list[str] = []
+        self._children_cache: dict[str, list[str]] = {}
+        self._dir_nodes: dict[str, str] = {}  # 目录路径 -> tree iid
+        self._hex_mode = False
         self._build_ui()
         if initial:
             self.open_pvf(initial)
 
     def _build_ui(self):
+        # 菜单栏
+        menubar = tk.Menu(self.root)
+        fmenu = tk.Menu(menubar, tearoff=0)
+        fmenu.add_command(label='打开 PVF...', command=self.on_open)
+        fmenu.add_command(label='另存为...', command=self.on_save_as)
+        fmenu.add_separator()
+        fmenu.add_command(label='导出选中文件...', command=self.on_export_file)
+        fmenu.add_command(label='退出', command=self.root.quit)
+        menubar.add_cascade(label='文件', menu=fmenu)
+        vmenu = tk.Menu(menubar, tearoff=0)
+        vmenu.add_command(label='文本视图', command=lambda: self._set_view(False))
+        vmenu.add_command(label='十六进制视图', command=lambda: self._set_view(True))
+        menubar.add_cascade(label='视图', menu=vmenu)
+        hmenu = tk.Menu(menubar, tearoff=0)
+        hmenu.add_command(label='关于 pvfOne', command=self.on_about)
+        menubar.add_cascade(label='帮助', menu=hmenu)
+        self.root.config(menu=menubar)
+
         # 顶部工具栏
-        bar = ttk.Frame(self.root, padding=6)
+        bar = ttk.Frame(self.root, padding=(6, 6))
         bar.pack(fill=tk.X)
-        ttk.Button(bar, text='打开 PVF', command=self.on_open).pack(side=tk.LEFT, padx=(0, 6))
-        ttk.Button(bar, text='另存为', command=self.on_save_as).pack(side=tk.LEFT, padx=(0, 6))
-        ttk.Label(bar, text='搜索:').pack(side=tk.LEFT, padx=(12, 4))
+        ttk.Button(bar, text='打开 PVF', command=self.on_open).pack(side=tk.LEFT, padx=(0, 4))
+        ttk.Button(bar, text='另存为', command=self.on_save_as).pack(side=tk.LEFT, padx=(0, 4))
+        ttk.Button(bar, text='导出文件', command=self.on_export_file).pack(side=tk.LEFT, padx=(0, 12))
+        ttk.Label(bar, text='搜索路径:').pack(side=tk.LEFT, padx=(0, 4))
         self.search_var = tk.StringVar()
-        self.search_box = ttk.Entry(bar, textvariable=self.search_var, width=32)
+        self.search_box = ttk.Entry(bar, textvariable=self.search_var, width=36)
         self.search_box.pack(side=tk.LEFT)
         self.search_box.bind('<Return>', lambda e: self.on_search())
         ttk.Button(bar, text='查找', command=self.on_search).pack(side=tk.LEFT, padx=4)
-        self.status = ttk.Label(bar, text='未打开')
-        self.status.pack(side=tk.RIGHT)
+        ttk.Button(bar, text='清除', command=self.on_clear_search).pack(side=tk.LEFT, padx=(0, 8))
+        self.hex_btn = ttk.Button(bar, text='HEX', command=self.on_toggle_hex)
+        self.hex_btn.pack(side=tk.LEFT, padx=(0, 8))
+        ttk.Label(bar, text='类型:').pack(side=tk.LEFT, padx=(0, 4))
+        self.type_var = tk.StringVar(value='全部')
+        self.type_combo = ttk.Combobox(bar, textvariable=self.type_var, width=10,
+                                       values=['全部', '.equ', '.skl', '.etc', '.mob', '.lst', '.ani', '.tbl', '.twn', '.nut'])
+        self.type_combo.pack(side=tk.LEFT)
+        self.type_combo.bind('<<ComboboxSelected>>', lambda e: self.on_type_filter())
 
-        # 主体：左树 + 右内容
+        # 主体三栏：左树 + 右内容 + 底部信息
         main = ttk.PanedWindow(self.root, orient=tk.HORIZONTAL)
-        main.pack(fill=tk.BOTH, expand=True, padx=6, pady=(0, 6))
+        main.pack(fill=tk.BOTH, expand=True, padx=6, pady=(0, 4))
 
         left = ttk.Frame(main)
-        self.tree = ttk.Treeview(left, show='tree', selectmode='browse')
-        vsb = ttk.Scrollbar(left, orient=tk.VERTICAL, command=self.tree.yview)
+        ttk.Label(left, text='文件资源浏览器', anchor=tk.W).pack(fill=tk.X)
+        tree_frame = ttk.Frame(left)
+        tree_frame.pack(fill=tk.BOTH, expand=True)
+        self.tree = ttk.Treeview(tree_frame, show='tree', selectmode='browse')
+        vsb = ttk.Scrollbar(tree_frame, orient=tk.VERTICAL, command=self.tree.yview)
         self.tree.configure(yscrollcommand=vsb.set)
         self.tree.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         vsb.pack(side=tk.RIGHT, fill=tk.Y)
         self.tree.bind('<<TreeviewSelect>>', self.on_select)
+        self.tree.bind('<<TreeviewOpen>>', self.on_tree_open)
+        self.tree.bind('<Button-3>', self.on_right_click)
+        # 右键菜单
+        self.ctx_menu = tk.Menu(self.root, tearoff=0)
+        self.ctx_menu.add_command(label='复制路径', command=self.on_copy_path)
+        self.ctx_menu.add_command(label='导出文件...', command=self.on_export_file)
         main.add(left, weight=1)
 
         right = ttk.Frame(main)
-        self.text = tk.Text(right, wrap=tk.NONE, font=('Consolas', 10))
-        tsb_y = ttk.Scrollbar(right, orient=tk.VERTICAL, command=self.text.yview)
-        tsb_x = ttk.Scrollbar(right, orient=tk.HORIZONTAL, command=self.text.xview)
+        self.info_bar = ttk.Label(right, text='未选择文件', anchor=tk.W, foreground='#555')
+        self.info_bar.pack(fill=tk.X)
+        text_frame = ttk.Frame(right)
+        text_frame.pack(fill=tk.BOTH, expand=True)
+        self.text = tk.Text(text_frame, wrap=tk.NONE, font=('Consolas', 10))
+        tsb_y = ttk.Scrollbar(text_frame, orient=tk.VERTICAL, command=self.text.yview)
+        tsb_x = ttk.Scrollbar(text_frame, orient=tk.HORIZONTAL, command=self.text.xview)
         self.text.configure(yscrollcommand=tsb_y.set, xscrollcommand=tsb_x.set)
         self.text.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
         tsb_y.pack(side=tk.RIGHT, fill=tk.Y)
         tsb_x.pack(side=tk.BOTTOM, fill=tk.X)
         main.add(right, weight=2)
 
+        # 底部状态栏
+        self.status = ttk.Label(self.root, text='未打开 PVF', anchor=tk.W, relief=tk.SUNKEN, padding=(6, 2))
+        self.status.pack(fill=tk.X, side=tk.BOTTOM)
+
+    # ---------- 文件树 ----------
     def on_open(self):
         p = filedialog.askopenfilename(title='选择 PVF', filetypes=[('PVF', '*.pvf'), ('All', '*.*')])
         if p:
@@ -69,13 +123,61 @@ class PvfOneGUI:
         except Exception as e:
             messagebox.showerror('打开失败', str(e))
             return
+        self._children_cache.clear()
+        self._dir_nodes.clear()
         self.tree.delete(*self.tree.get_children())
-        self.tree_items = self.pvf.list_files()
-        for item in self.tree_items:
-            self.tree.insert('', tk.END, text=item, iid=item)
-        self.status.config(text=f'{Path(path).name} | {len(self.tree_items)} 文件')
+        # 先建顶层目录节点
+        roots = sorted({e.path.split('/')[0] for e in self.pvf.entries})
+        for r in roots:
+            iid = f'dir:{r}'
+            self.tree.insert('', tk.END, iid=iid, text=f'{FOLDER_ICON} {display_name(r)}', open=False)
+            self._dir_nodes[r] = iid
+        # 根文件（无目录的）
+        for e in self.pvf.entries:
+            if '/' not in e.path:
+                self.tree.insert('', tk.END, iid=e.path, text=f'{FILE_ICON} {e.path}')
+        self.status.config(text=f'{Path(path).name} | {len(self.pvf.entries)} 文件 | {len(roots)} 顶层目录')
+        self.info_bar.config(text=f'{Path(path).name} — 点击左侧目录展开，点击文件查看内容')
         self.text.delete('1.0', tk.END)
-        self.text.insert('1.0', f'已打开 {path}\n共 {len(self.tree_items)} 个文件。\n点击左侧文件查看内容。')
+        self.text.insert('1.0', f'已打开 {path}\n共 {len(self.pvf.entries)} 个文件，{len(roots)} 个顶层目录。\n\n展开左侧目录树浏览文件，或用顶部搜索框查找。')
+
+    def _get_children(self, dir_path: str) -> list[str]:
+        """返回目录的直接子项（子目录 'dir:xxx' 或文件路径）。懒加载并缓存。"""
+        if dir_path in self._children_cache:
+            return self._children_cache[dir_path]
+        prefix = dir_path + '/' if dir_path else ''
+        subs: set[str] = set()
+        files: list[str] = []
+        for e in self.pvf.entries:
+            if not e.path.startswith(prefix):
+                continue
+            rest = e.path[len(prefix):]
+            if '/' in rest:
+                subs.add(rest.split('/')[0])
+            else:
+                files.append(e.path)
+        result = [f'dir:{prefix}{s}' for s in sorted(subs)] + sorted(files)
+        self._children_cache[dir_path] = result
+        return result
+
+    def on_tree_open(self, event):
+        """展开目录时，填充子节点（懒加载）。"""
+        if not self.pvf:
+            return
+        iid = self.tree.focus()
+        if not iid or not iid.startswith('dir:'):
+            return
+        dir_path = iid[4:]
+        if self.tree.get_children(iid):
+            return  # 已填充
+        for child in self._get_children(dir_path):
+            if child.startswith('dir:'):
+                sub = child[4:]
+                name = sub.rsplit('/', 1)[-1]
+                self.tree.insert(iid, tk.END, iid=child, text=f'{FOLDER_ICON} {display_name(name)}', open=False)
+                self._dir_nodes[sub] = child
+            else:
+                self.tree.insert(iid, tk.END, iid=child, text=f'{FILE_ICON} {child.rsplit("/", 1)[-1]}')
 
     def on_select(self, event):
         if not self.pvf:
@@ -83,32 +185,116 @@ class PvfOneGUI:
         sel = self.tree.selection()
         if not sel:
             return
-        path = sel[0]
-        try:
-            content = self.pvf.read_text(path)
-        except Exception as e:
-            content = f'<读取失败: {e}>'
-        self.text.delete('1.0', tk.END)
-        self.text.insert('1.0', content)
+        iid = sel[0]
+        if iid.startswith('dir:'):
+            self.info_bar.config(text=f'目录: {iid[4:]}')
+            return
+        path = iid
+        e = self.pvf.entry(path)
+        if not e:
+            return
+        raw = self.pvf.read_bytes(path)
+        self.info_bar.config(text=f'{path} | {e.file_len} 字节 | fileNo={e.file_no} | crc={hex(e.file_crc)}')
+        if self._hex_mode:
+            self._show_hex(raw)
+        else:
+            try:
+                content = raw.decode('cp949', 'replace')
+            except Exception as ex:
+                content = f'<解码失败: {ex}>'
+            self.text.delete('1.0', tk.END)
+            self.text.insert('1.0', content)
 
+    def _show_hex(self, raw: bytes):
+        lines = []
+        for i in range(0, min(len(raw), 200000), 16):
+            chunk = raw[i:i + 16]
+            hexs = ' '.join(f'{b:02X}' for b in chunk)
+            asc = ''.join(chr(b) if 32 <= b < 127 else '.' for b in chunk)
+            lines.append(f'{i:08X}  {hexs:<47}  {asc}')
+        self.text.delete('1.0', tk.END)
+        self.text.insert('1.0', '\n'.join(lines))
+
+    # ---------- 搜索 ----------
     def on_search(self):
         if not self.pvf:
             return
         kw = self.search_var.get().strip()
         if not kw:
             return
-        results = self.pvf.search(kw, limit=300)
+        results = self.pvf.search(kw, limit=500)
         self.tree.delete(*self.tree.get_children())
-        for item in results:
-            self.tree.insert('', tk.END, text=item, iid=item)
-        self.status.config(text=f'搜索 "{kw}" -> {len(results)} 结果')
+        for p in results:
+            self.tree.insert('', tk.END, iid=p, text=f'{FILE_ICON} {p}')
+        self.status.config(text=f'搜索 "{kw}" -> {len(results)} 结果（再点「清除」恢复目录树）')
+
+    def on_clear_search(self):
+        self.search_var.set('')
+        if self.pvf:
+            self.open_pvf(str(self.pvf.path))
+
+    def on_type_filter(self):
+        """按扩展名筛选，结果平铺显示。"""
+        if not self.pvf:
+            return
+        ext = self.type_var.get()
+        if ext == '全部':
+            self.on_clear_search()
+            return
+        results = [e.path for e in self.pvf.entries if e.path.endswith(ext)][:1000]
+        self.tree.delete(*self.tree.get_children())
+        for p in results:
+            self.tree.insert('', tk.END, iid=p, text=f'{FILE_ICON} {p.rsplit("/", 1)[-1]}')
+        self.status.config(text=f'类型 {ext} -> {len(results)} 文件（最多 1000）')
+
+    def on_right_click(self, event):
+        iid = self.tree.identify_row(event.y)
+        if iid:
+            self.tree.selection_set(iid)
+            self.ctx_menu.tk_popup(event.x_root, event.y_root)
+
+    def on_copy_path(self):
+        sel = self.tree.selection()
+        if not sel:
+            return
+        iid = sel[0]
+        path = iid[4:] if iid.startswith('dir:') else iid
+        self.root.clipboard_clear()
+        self.root.clipboard_append(path)
+        self.status.config(text=f'已复制路径: {path}')
+
+    # ---------- 视图/导出/保存 ----------
+    def _set_view(self, hex_mode: bool):
+        self._hex_mode = hex_mode
+        self.hex_btn.config(text='HEX✓' if hex_mode else 'HEX')
+        sel = self.tree.selection()
+        if sel and not sel[0].startswith('dir:'):
+            self.on_select(None)
+
+    def on_toggle_hex(self):
+        self._set_view(not self._hex_mode)
+
+    def on_export_file(self):
+        if not self.pvf:
+            messagebox.showinfo('提示', '请先打开 PVF')
+            return
+        sel = self.tree.selection()
+        if not sel or sel[0].startswith('dir:'):
+            messagebox.showinfo('提示', '请先选中一个文件')
+            return
+        p = sel[0]
+        raw = self.pvf.read_bytes(p)
+        out = filedialog.asksaveasfilename(title='导出文件', defaultextension=Path(p).suffix)
+        if out:
+            Path(out).write_bytes(raw)
+            messagebox.showinfo('成功', f'已导出 {len(raw)} 字节到 {out}')
 
     def on_save_as(self):
         if not self.pvf:
             messagebox.showinfo('提示', '请先打开 PVF')
             return
         if not self.pvf._dirty_entries:
-            messagebox.showinfo('提示', '没有待保存的修改')
+            messagebox.showinfo('提示', '没有待保存的修改（修改可经 API/CLI 完成）')
             return
         p = filedialog.asksaveasfilename(title='另存为', defaultextension='.pvf', filetypes=[('PVF', '*.pvf')])
         if not p:
@@ -118,6 +304,9 @@ class PvfOneGUI:
             messagebox.showinfo('成功', f'已保存: {out}')
         except Exception as e:
             messagebox.showerror('保存失败', str(e))
+
+    def on_about(self):
+        messagebox.showinfo('关于 pvfOne', 'pvfOne - 自研 PVF 查看/定点修改工具\n\nGUI + HTTP API + CLI\n详见 pvfOne/README.md')
 
 
 def main(initial: str | None = None):
