@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>pvfOne</title>
+<style>
+  :root {
+    --bg: #1e1e2e;
+    --bg-2: #252536;
+    --bg-3: #2d2d42;
+    --bg-hover: #343450;
+    --accent: #6c9cff;
+    --accent-2: #8ab4ff;
+    --green: #6ddba0;
+    --orange: #ffb86c;
+    --red: #ff7b8a;
+    --text: #e4e4f0;
+    --text-dim: #9a9ab5;
+    --border: #3a3a55;
+    --shadow: 0 4px 20px rgba(0,0,0,.3);
+    --font: "Microsoft YaHei", "Segoe UI", sans-serif;
+    --mono: Consolas, "Cascadia Mono", monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; font-size: 13px; }
+
+  /* 菜单栏 */
+  .menubar {
+    height: 32px; background: var(--bg-2); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 12px; gap: 2px;
+  }
+  .menu { position: relative; }
+  .menu-label {
+    padding: 5px 11px; border-radius: 5px; cursor: pointer; font-size: 12px;
+    color: var(--text-dim); transition: all .15s;
+  }
+  .menu-label:hover, .menu.open .menu-label { background: var(--bg-hover); color: var(--text); }
+  .menu-dropdown {
+    display: none; position: absolute; top: 28px; left: 0; z-index: 50;
+    background: var(--bg-3); border: 1px solid var(--border); border-radius: 8px;
+    box-shadow: var(--shadow); min-width: 190px; padding: 5px;
+  }
+  .menu.open .menu-dropdown { display: block; }
+  .menu-dropdown button {
+    display: flex; width: 100%; justify-content: space-between; gap: 20px;
+    background: none; border: none; color: var(--text); padding: 7px 10px;
+    border-radius: 5px; cursor: pointer; font-size: 12px; font-family: var(--font); text-align: left;
+  }
+  .menu-dropdown button:hover { background: var(--accent); color: #101018; }
+  .menu-dropdown button:disabled { opacity: .4; cursor: default; }
+  .menu-dropdown button:disabled:hover { background: none; color: var(--text); }
+  .menu-dropdown button .key { color: var(--text-dim); font-size: 10px; }
+  .menu-dropdown button:hover .key { color: #101018aa; }
+  .menu-sep { height: 1px; background: var(--border); margin: 5px 4px; }
+
+  /* 顶栏 */
+  .topbar {
+    height: 50px; background: var(--bg-2); border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 16px; gap: 10px;
+  }
+  .logo { font-size: 17px; font-weight: 700; color: var(--accent); letter-spacing: .5px; margin-right: 8px; }
+  .logo span { color: var(--text-dim); font-weight: 400; font-size: 12px; margin-left: 6px; }
+  .btn {
+    background: var(--bg-3); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 12px;
+    font-family: var(--font); transition: all .15s;
+  }
+  .btn:hover { background: var(--bg-hover); border-color: var(--accent); }
+  .btn.primary { background: var(--accent); color: #101018; border-color: var(--accent); font-weight: 600; }
+  .btn.primary:hover { background: var(--accent-2); }
+  .btn.active { background: var(--accent); color: #101018; }
+  .search-wrap { display: flex; align-items: center; gap: 6px; margin-left: 16px; }
+  .search-wrap input {
+    width: 300px; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 10px; border-radius: 6px; font-size: 12px; font-family: var(--font); outline: none;
+  }
+  .search-wrap input:focus { border-color: var(--accent); }
+  select {
+    background: var(--bg-3); color: var(--text); border: 1px solid var(--border);
+    padding: 7px 8px; border-radius: 6px; font-size: 12px; font-family: var(--font); outline: none;
+  }
+
+  /* 主布局 */
+  .main { display: flex; height: calc(100vh - 52px); }
+  .sidebar {
+    width: 330px; min-width: 260px; background: var(--bg-2); border-right: 1px solid var(--border);
+    display: flex; flex-direction: column;
+  }
+  .sidebar-head {
+    padding: 12px 14px 8px; border-bottom: 1px solid var(--border);
+  }
+  .sidebar-title { font-size: 13px; font-weight: 600; color: var(--accent-2); margin-bottom: 8px; }
+  .filter-row { display: flex; gap: 6px; align-items: center; }
+  .filter-row input {
+    flex: 1; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    padding: 6px 9px; border-radius: 5px; font-size: 12px; outline: none; font-family: var(--font);
+  }
+  .filter-row input:focus { border-color: var(--accent); }
+
+  #tree { flex: 1; overflow-y: auto; padding: 6px 0; }
+  .tree-item {
+    display: flex; align-items: center; padding: 5px 12px; cursor: pointer;
+    white-space: nowrap; user-select: none; transition: background .1s;
+  }
+  .tree-item:hover { background: var(--bg-hover); }
+  .tree-item.selected { background: var(--accent); color: #101018; }
+  .tree-item.selected .tree-desc { color: #101018aa; }
+  .tree-icon { width: 18px; flex-shrink: 0; font-size: 13px; }
+  .tree-name { font-size: 12px; overflow: hidden; text-overflow: ellipsis; }
+  .tree-desc { margin-left: auto; color: var(--text-dim); font-size: 11px; padding-left: 8px; flex-shrink: 0; }
+  .tree-caret { display: inline-block; width: 12px; color: var(--text-dim); transition: transform .15s; }
+  .tree-caret.open { transform: rotate(90deg); }
+  .indent { display: inline-block; }
+
+  /* 内容区 */
+  .content { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .content-head {
+    padding: 12px 18px; background: var(--bg-2); border-bottom: 1px solid var(--border);
+  }
+  .content-title { font-size: 14px; font-weight: 600; color: var(--text); word-break: break-all; }
+  .content-meta { color: var(--text-dim); font-size: 11px; margin-top: 5px; display: flex; gap: 14px; flex-wrap: wrap; }
+  .content-meta b { color: var(--accent-2); font-weight: 500; }
+  .viewer-tabs { display: flex; gap: 4px; padding: 8px 18px 0; background: var(--bg-2); }
+  .viewer-tabs .btn { padding: 5px 12px; font-size: 11px; }
+  #viewer {
+    flex: 1; overflow: auto; padding: 16px 18px; background: var(--bg);
+    font-family: var(--mono); font-size: 12px; line-height: 1.6; white-space: pre-wrap;
+    word-break: break-all; color: var(--text);
+  }
+  #viewer.hex { white-space: pre; color: var(--green); }
+  .empty-state { color: var(--text-dim); text-align: center; margin-top: 30vh; font-size: 14px; line-height: 2; }
+  .empty-state .big { font-size: 40px; opacity: .3; display: block; margin-bottom: 10px; }
+
+  /* 状态栏 */
+  .statusbar {
+    height: 26px; background: var(--bg-2); border-top: 1px solid var(--border);
+    display: flex; align-items: center; padding: 0 16px; font-size: 11px; color: var(--text-dim);
+  }
+  .statusbar .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); margin-right: 7px; }
+  .statusbar .dot.ok { background: var(--green); }
+
+  /* toast */
+  #toast {
+    position: fixed; bottom: 36px; left: 50%; transform: translateX(-50%);
+    background: var(--bg-3); border: 1px solid var(--accent); color: var(--text);
+    padding: 10px 18px; border-radius: 8px; box-shadow: var(--shadow); font-size: 12px;
+    opacity: 0; pointer-events: none; transition: opacity .25s; z-index: 100;
+  }
+  #toast.show { opacity: 1; }
+
+  /* 滚动条 */
+  ::-webkit-scrollbar { width: 9px; height: 9px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+</style>
+</head>
+<body>
+  <div class="menubar" id="menubar">
+    <div class="menu">
+      <div class="menu-label">文件</div>
+      <div class="menu-dropdown">
+        <button onclick="openPvf()">打开 PVF...<span class="key">Ctrl+O</span></button>
+        <button onclick="saveAs()">另存为...<span class="key">Ctrl+S</span></button>
+        <button onclick="exportFile()">导出选中文件...</button>
+        <button onclick="exportDir()">导出整个目录...</button>
+        <div class="menu-sep"></div>
+        <button onclick="closeApp()">退出</button>
+      </div>
+    </div>
+    <div class="menu">
+      <div class="menu-label">编辑</div>
+      <div class="menu-dropdown">
+        <button onclick="doSearch(false)">查找<span class="key">Ctrl+F</span></button>
+        <button onclick="doSearch(true)">按内容搜索</button>
+        <button onclick="clearSearch()">清除筛选<span class="key">Esc</span></button>
+        <div class="menu-sep"></div>
+        <button onclick="copyPath()">复制路径<span class="key">Ctrl+C</span></button>
+      </div>
+    </div>
+    <div class="menu">
+      <div class="menu-label">视图</div>
+      <div class="menu-dropdown">
+        <button onclick="setView(false)">文本视图</button>
+        <button onclick="setView(true)">HEX 十六进制</button>
+        <div class="menu-sep"></div>
+        <button onclick="collapseAll()">折叠全部目录</button>
+      </div>
+    </div>
+    <div class="menu">
+      <div class="menu-label">工具</div>
+      <div class="menu-dropdown">
+        <button onclick="showStats()">PVF 统计信息</button>
+        <button onclick="filterType()">按类型筛选...</button>
+      </div>
+    </div>
+    <div class="menu">
+      <div class="menu-label">帮助</div>
+      <div class="menu-dropdown">
+        <button onclick="showAbout()">关于 pvfOne</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="topbar">
+    <div class="logo">pvfOne <span>PVF 查看 / 定点修改</span></div>
+    <div class="search-wrap">
+      <input id="search" placeholder="搜索路径 / 内容关键字..." />
+      <button class="btn" id="btn-search">查找</button>
+      <button class="btn" id="btn-search-content">搜内容</button>
+      <button class="btn" id="btn-clear">清除</button>
+      <select id="type-filter">
+        <option value="">全部类型</option>
+        <option>.equ</option><option>.skl</option><option>.etc</option>
+        <option>.mob</option><option>.lst</option><option>.ani</option>
+        <option>.tbl</option><option>.twn</option><option>.nut</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="main">
+    <aside class="sidebar">
+      <div class="sidebar-head">
+        <div class="sidebar-title">文件资源浏览器</div>
+        <div class="filter-row">
+          <input id="path-filter" placeholder="按目录过滤..." />
+        </div>
+      </div>
+      <div id="tree"></div>
+    </aside>
+
+    <section class="content">
+      <div class="content-head">
+        <div class="content-title" id="content-title">未选择文件</div>
+        <div class="content-meta" id="content-meta"></div>
+      </div>
+      <div class="viewer-tabs">
+        <button class="btn active" id="tab-text">文本</button>
+        <button class="btn" id="tab-hex">HEX</button>
+      </div>
+      <div id="viewer">
+        <div class="empty-state"><span class="big">◈</span>打开 PVF 后，从左侧目录树选择文件<br>即可查看内容</div>
+      </div>
+    </section>
+  </div>
+
+  <div class="statusbar"><span class="dot" id="status-dot"></span><span id="status-text">未打开 PVF</span></div>
+  <div id="toast"></div>
+
+<script>
+const API = 'http://127.0.0.1:__PORT__/api';
+let currentPath = null;
+let hexMode = false;
+
+// 菜单开关
+document.querySelectorAll('.menu-label').forEach(el => {
+  el.onclick = (e) => {
+    e.stopPropagation();
+    const parent = el.parentElement;
+    const wasOpen = parent.classList.contains('open');
+    document.querySelectorAll('.menu').forEach(m => m.classList.remove('open'));
+    if (!wasOpen) parent.classList.add('open');
+  };
+});
+document.addEventListener('click', () => document.querySelectorAll('.menu').forEach(m => m.classList.remove('open')));
+
+// 键盘快捷键
+document.addEventListener('keydown', e => {
+  const ctrl = e.ctrlKey || e.metaKey;
+  if (ctrl && e.key.toLowerCase() === 'o') { e.preventDefault(); openPvf(); }
+  else if (ctrl && e.key.toLowerCase() === 'f') { e.preventDefault(); document.getElementById('search').focus(); }
+  else if (ctrl && e.key.toLowerCase() === 's') { e.preventDefault(); saveAs(); }
+  else if (e.key === 'Escape') clearSearch();
+});
+
+function api(path, method='GET', body=null) {
+  return fetch(API + path, {
+    method, headers: {'Content-Type':'application/json'},
+    body: body ? JSON.stringify(body) : null
+  }).then(r => r.json());
+}
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(t._timer); t._timer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+function setStatus(text, ok=false) {
+  document.getElementById('status-text').textContent = text;
+  document.getElementById('status-dot').classList.toggle('ok', ok);
+}
+
+// 打开 PVF（pywebview 提供原生文件对话框）
+async function openPvf() {
+  const result = await window.pywebview.api.open_file();
+  if (!result) return;
+  const r = await api('/open', 'POST', {path: result});
+  if (r.error) { toast('打开失败: ' + r.error); return; }
+  setStatus(`${result.split(/[\\/]/).pop()} | ${r.files} 文件`, true);
+  document.getElementById('tree').innerHTML = '<div class="empty-state">加载中...</div>';
+  const files = (await api('/files?limit=0')).files;
+  window.__allFiles = files;
+  renderTree();
+  toast(`已打开 ${r.files} 个文件`);
+}
+
+// 构建目录树（前端）
+function buildTree(files) {
+  const root = {dirs:{}, files:[]};
+  for (const f of files) {
+    const parts = f.split('/');
+    let node = root;
+    for (let i=0; i<parts.length-1; i++) {
+      const d = parts[i];
+      node.dirs[d] = node.dirs[d] || {dirs:{}, files:[], __path: parts.slice(0,i+1).join('/')};
+      node = node.dirs[d];
+    }
+    node.files.push(f);
+  }
+  return root;
+}
+const CN = {aicharacter:'AI角色',appendage:'状态APD',aura:'光环',character:'角色',common:'公共',creature:'宠物',data:'数据',dungeon:'副本',equipment:'装备',etc:'杂项配置',event:'活动',itemshop:'商城',map:'地图',monster:'怪物',npc:'NPC',passiveobject:'被动对象',pet:'宠物',quest:'任务',region:'地区',sample:'示例',skill:'技能',stackable:'堆叠物',town:'城镇',worldmap:'世界地图',weapon:'武器',animation:'动画',avatar:'装扮',script:'脚本'};
+const EXT = {'.equ':'装备','.skl':'技能','.mob':'怪物','.etc':'配置表','.tbl':'数据表','.lst':'注册表','.ani':'动画','.act':'动作','.atk':'攻击信息','.nut':'脚本','.twn':'城镇','.qst':'任务','.txt':'文本'};
+
+function renderTree() {
+  const tree = document.getElementById('tree');
+  tree.innerHTML = '';
+  if (!window.__allFiles) return;
+  const root = buildTree(window.__allFiles);
+  const filter = document.getElementById('path-filter').value.trim().toLowerCase();
+  for (const [name, node] of Object.entries(root.dirs).sort()) {
+    if (filter && !name.toLowerCase().includes(filter)) continue;
+    tree.appendChild(makeDir(name, node, 0, name));
+  }
+  for (const f of root.files.sort()) {
+    if (filter && !f.toLowerCase().includes(filter)) continue;
+    tree.appendChild(makeFile(f, f, 0));
+  }
+}
+function makeDir(name, node, depth, fullPath) {
+  const wrap = document.createElement('div');
+  const row = document.createElement('div');
+  row.className = 'tree-item';
+  row.dataset.path = fullPath;
+  const indent = `<span class="indent" style="width:${depth*16}px"></span>`;
+  const cn = CN[name.toLowerCase()];
+  row.innerHTML = `${indent}<span class="tree-caret">▶</span><span class="tree-icon">📁</span><span class="tree-name">${name}</span><span class="tree-desc">${cn||'目录'}</span>`;
+  const children = document.createElement('div');
+  children.style.display = 'none';
+  row.onclick = (e) => { e.stopPropagation(); selectRow(row); children.style.display = children.style.display==='none'?'block':'none'; row.querySelector('.tree-caret').classList.toggle('open'); };
+  wrap.appendChild(row); wrap.appendChild(children);
+  row._loaded = false;
+  row._children = children;
+  row._node = node;
+  row._depth = depth+1;
+  row._prefix = fullPath;
+  return wrap;
+}
+function makeFile(path, name, depth) {
+  const row = document.createElement('div');
+  row.className = 'tree-item';
+  row.dataset.path = path;
+  const indent = `<span class="indent" style="width:${depth*16}px"></span>`;
+  const base = name.split('/').pop();
+  const dot = base.lastIndexOf('.');
+  const ext = dot>=0 ? base.slice(dot).toLowerCase() : '';
+  const cn = EXT[ext];
+  row.innerHTML = `${indent}<span class="tree-caret"></span><span class="tree-icon">📄</span><span class="tree-name">${base}</span><span class="tree-desc">${cn||'文件'}</span>`;
+  row.onclick = (e) => { e.stopPropagation(); selectRow(row); openFile(path); };
+  return row;
+}
+function selectRow(row) {
+  document.querySelectorAll('.tree-item.selected').forEach(x=>x.classList.remove('selected'));
+  row.classList.add('selected');
+}
+// 懒加载子目录
+document.getElementById('tree').addEventListener('click', function(e){
+  const row = e.target.closest('.tree-item');
+  if (!row || !row._children || row._loaded) return;
+  row._loaded = true;
+  const node = row._node, depth = row._depth, prefix = row._prefix;
+  for (const [name, sub] of Object.entries(node.dirs).sort()) {
+    row._children.appendChild(makeDir(name, sub, depth, prefix+'/'+name));
+  }
+  for (const f of node.files.sort()) {
+    row._children.appendChild(makeFile(f, f, depth));
+  }
+});
+
+async function openFile(path) {
+  currentPath = path;
+  const r = await api('/file?path=' + encodeURIComponent(path));
+  if (r.error) { toast('读取失败: ' + r.error); return; }
+  const name = path.split('/').pop();
+  document.getElementById('content-title').textContent = name;
+  document.getElementById('content-meta').innerHTML = `<span>路径 <b>${path}</b></span><span>大小 <b>${r.size} 字节</b></span>`;
+  const v = document.getElementById('viewer');
+  if (hexMode) {
+    v.className = 'hex';
+    v.textContent = r.base64 ? '' : await hexView(path);
+  } else {
+    v.className = '';
+    v.textContent = r.content;
+  }
+}
+async function hexView(path) {
+  const r = await api('/file?path=' + encodeURIComponent(path) + '&base64=1');
+  const bin = atob(r.base64);
+  const lines = [];
+  for (let i=0; i<Math.min(bin.length,200000); i+=16) {
+    let hex='', asc='';
+    for (let j=0;j<16;j++) { const b=bin.charCodeAt(i+j); if (!isNaN(b)) {hex+=b.toString(16).padStart(2,'0').toUpperCase()+' '; asc+=(b>=32&&b<127)?String.fromCharCode(b):'.';} }
+    lines.push(i.toString(16).padStart(8,'0').toUpperCase()+'  '+hex.padEnd(47,' ')+' '+asc);
+  }
+  return lines.join('\n');
+}
+
+function doSearch(content=false) {
+  const kw = document.getElementById('search').value.trim();
+  if (!kw) { toast('请输入搜索词'); return; }
+  const ep = content ? '/search-content?keyword=' : '/search?keyword=';
+  api(ep + encodeURIComponent(kw) + '&limit=500').then(r => {
+    const files = r.files || [];
+    window.__allFiles = files;
+    renderTree();
+    setStatus(`搜索 "${kw}" -> ${files.length} 结果`);
+    toast(`找到 ${files.length} 个结果`);
+  });
+}
+function clearSearch() {
+  document.getElementById('search').value = '';
+  document.getElementById('path-filter').value = '';
+  api('/files?limit=0').then(r => { window.__allFiles = r.files; renderTree(); });
+}
+
+// 事件绑定
+document.getElementById('btn-search').onclick = () => doSearch(false);
+document.getElementById('btn-search-content').onclick = () => doSearch(true);
+document.getElementById('btn-clear').onclick = clearSearch;
+document.getElementById('search').onkeydown = e => { if(e.key==='Enter') doSearch(false); };
+document.getElementById('path-filter').oninput = renderTree;
+document.getElementById('type-filter').onchange = e => {
+  const ext = e.target.value;
+  if (!ext) { clearSearch(); return; }
+  api('/files?limit=0').then(r => {
+    window.__allFiles = r.files.filter(f => f.endsWith(ext));
+    renderTree(); setStatus(`类型 ${ext} -> ${window.__allFiles.length} 文件`);
+  });
+};
+document.getElementById('tab-text').onclick = () => setView(false);
+document.getElementById('tab-hex').onclick = () => setView(true);
+
+// ===== 菜单功能函数 =====
+async function saveAs() {
+  const p = await window.pywebview.api.save_file();
+  if (!p) return;
+  const r = await api('/save','POST',{path:p});
+  toast(r.ok ? '已保存: '+p : '保存失败: '+(r.error||''));
+}
+async function exportFile() {
+  if (!currentPath) { toast('请先选择文件'); return; }
+  const p = await window.pywebview.api.save_file(currentPath.split('/').pop());
+  if (!p) return;
+  const r = await api('/file?path=' + encodeURIComponent(currentPath) + '&base64=1');
+  await window.pywebview.api.write_file(p, r.base64);
+  toast('已导出: '+p);
+}
+async function exportDir() {
+  const sel = document.querySelector('.tree-item.selected');
+  if (!sel || !sel.dataset.path || !sel.querySelector('.tree-caret')) { toast('请先选中一个目录'); return; }
+  const dir = sel.dataset.path;
+  const r = await api('/files?prefix=' + encodeURIComponent(dir + '/'));
+  const files = r.files;
+  if (!files.length) { toast('该目录为空'); return; }
+  const outDir = await window.pywebview.api.open_dir();
+  if (!outDir) return;
+  let ok = 0;
+  for (const f of files) {
+    const b = await api('/file?path=' + encodeURIComponent(f) + '&base64=1');
+    await window.pywebview.api.write_file(outDir + '\\' + f.replace(/\//g,'\\'), b.base64);
+    ok++;
+  }
+  toast(`已导出 ${ok} 个文件到 ${outDir}`);
+}
+function closeApp() { window.pywebview.api.close(); }
+function copyPath() {
+  if (!currentPath) { toast('请先选择文件'); return; }
+  navigator.clipboard.writeText(currentPath);
+  toast('已复制: ' + currentPath);
+}
+function setView(hex) {
+  hexMode = hex;
+  document.getElementById('tab-text').classList.toggle('active', !hex);
+  document.getElementById('tab-hex').classList.toggle('active', hex);
+  if (currentPath) openFile(currentPath);
+}
+function collapseAll() {
+  document.querySelectorAll('.tree-caret.open').forEach(c => {
+    c.classList.remove('open');
+    c.parentElement.parentElement.querySelector(':scope > div:not(.tree-item)').style.display = 'none';
+  });
+  toast('已折叠全部');
+}
+function showStats() {
+  if (!window.__allFiles) { toast('请先打开 PVF'); return; }
+  const counts = {};
+  window.__allFiles.forEach(f => {
+    const dot = f.lastIndexOf('.');
+    const ext = dot >= 0 ? f.slice(dot).toLowerCase() : '(无)';
+    counts[ext] = (counts[ext]||0)+1;
+  });
+  const top = Object.entries(counts).sort((a,b)=>b[1]-a[1]).slice(0,10);
+  const lines = top.map(([e,n]) => `${e.padEnd(8)} ${n}`).join('\n');
+  api('/status').then(r => {
+    document.getElementById('content-title').textContent = 'PVF 统计信息';
+    document.getElementById('content-meta').innerHTML = `<span>总文件 <b>${window.__allFiles.length}</b></span>`;
+    const v = document.getElementById('viewer');
+    v.className = '';
+    v.textContent = `文件总数: ${window.__allFiles.length}\n\n扩展名分布 (Top 10):\n${lines}`;
+  });
+}
+function filterType() {
+  const sel = document.getElementById('type-filter');
+  sel.focus();
+  toast('请在顶部「类型」下拉中选择');
+}
+function showAbout() {
+  document.getElementById('content-title').textContent = '关于 pvfOne';
+  document.getElementById('content-meta').innerHTML = '';
+  document.getElementById('viewer').className = '';
+  document.getElementById('viewer').textContent =
+    'pvfOne - 自研 PVF 查看 / 定点修改工具\n\n' +
+    '• Web 界面 (pywebview + HTML/CSS/JS)\n' +
+    '• 后端 HTTP API + CLI\n' +
+    '• 定点修改，不重打包，保持 PVF 物理结构\n\n' +
+    '详见 pvfOne/README.md';
+}
+
+// 初始化状态：若后端已打开 PVF（命令行带路径启动），自动加载文件树
+api('/status').then(r => {
+  setStatus(r.opened ? `已打开 ${r.files} 文件` : '未打开 PVF', r.opened);
+  if (r.opened) {
+    api('/files?limit=0').then(f => { window.__allFiles = f.files; renderTree(); });
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+"""pvfOne Web UI 测试：静态检查 + HTTP API CORS 验证。
+
+Web UI 的 pywebview 窗口无法在无交互环境完整点验（GUI 测试已覆盖后端逻辑），
+这里验证前端资源完整性与 API 层对 Web 前端的支持。
+"""
+
+from __future__ import annotations
+
+import json
+import re
+import threading
+import unittest
+import urllib.parse
+import urllib.request
+from http.server import ThreadingHTTPServer
+from pathlib import Path
+
+import sys
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+
+import api
+from tests.test_pvf_core import SAMPLE_PVF, TARGET
+
+WEB_DIR = Path(__file__).resolve().parent.parent / 'web'
+INDEX = WEB_DIR / 'index.html'
+
+
+class TestWebUIAssets(unittest.TestCase):
+    def test_index_exists(self):
+        self.assertTrue(INDEX.exists())
+
+    def test_port_placeholder(self):
+        text = INDEX.read_text(encoding='utf-8')
+        self.assertIn('__PORT__', text)
+
+    def test_has_menubar(self):
+        text = INDEX.read_text(encoding='utf-8')
+        for m in ['文件', '编辑', '视图', '工具', '帮助']:
+            self.assertIn(f'>{m}<', text)
+
+    def test_no_duplicate_open_button(self):
+        # 工具栏不应再放「打开 PVF / 另存为 / 导出文件」，避免与文件菜单重复
+        text = INDEX.read_text(encoding='utf-8')
+        self.assertNotIn('id="btn-open"', text)
+        self.assertNotIn('id="btn-save"', text)
+        self.assertNotIn('id="btn-export"', text)
+        # 但菜单里必须有「打开 PVF...」
+        self.assertIn('打开 PVF...', text)
+
+    def test_all_element_refs_valid(self):
+        # JS 里 getElementById 引用的元素必须都存在
+        import re
+        text = INDEX.read_text(encoding='utf-8')
+        ids = set(re.findall(r'id="([^"]+)"', text))
+        refs = set(re.findall(r'getElementById\([\'"]([^\'"]+)[\'"]\)', text))
+        self.assertEqual(refs - ids, set(), f'不存在的元素引用: {refs - ids}')
+
+    def test_menu_functions_defined(self):
+        text = INDEX.read_text(encoding='utf-8')
+        for fn in ['openPvf', 'saveAs', 'exportFile', 'exportDir', 'closeApp',
+                   'copyPath', 'setView', 'collapseAll', 'showStats', 'filterType',
+                   'showAbout', 'doSearch', 'clearSearch', 'renderTree']:
+            self.assertIn(f'function {fn}', text, f'缺少函数 {fn}')
+
+    def test_js_no_syntax_obvious_error(self):
+        text = INDEX.read_text(encoding='utf-8')
+        scripts = re.findall(r'<script>(.*?)</script>', text, re.S)
+        self.assertEqual(len(scripts), 1)
+        js = scripts[0]
+        self.assertEqual(js.count('{'), js.count('}'), '花括号不平衡')
+        self.assertEqual(js.count('('), js.count(')'), '圆括号不平衡')
+
+
+class TestWebUIApiCORS(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.srv = ThreadingHTTPServer(('127.0.0.1', 0), api.Handler)
+        cls.port = cls.srv.server_address[1]
+        threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
+        cls.base = f'http://127.0.0.1:{cls.port}'
+        api._state['pvf'] = None
+
+    @classmethod
+    def tearDownClass(cls):
+        cls.srv.shutdown(); cls.srv.server_close()
+
+    def test_cors_header_on_get(self):
+        r = urllib.request.urlopen(self.base + '/api/status', timeout=5)
+        self.assertEqual(r.headers.get('Access-Control-Allow-Origin'), '*')
+
+    def test_cors_preflight(self):
+        req = urllib.request.Request(self.base + '/api/open', method='OPTIONS')
+        r = urllib.request.urlopen(req, timeout=5)
+        self.assertEqual(r.status, 204)
+        self.assertEqual(r.headers.get('Access-Control-Allow-Methods'), 'GET, POST, OPTIONS')
+
+    def test_frontend_flow(self):
+        # Web 前端完整流程：open -> files -> file
+        def post(p, o):
+            req = urllib.request.Request(self.base + p, method='POST',
+                data=json.dumps(o).encode(), headers={'Content-Type':'application/json'})
+            return json.loads(urllib.request.urlopen(req, timeout=30).read().decode())
+        def get(p):
+            return json.loads(urllib.request.urlopen(self.base + p, timeout=30).read().decode())
+
+        r = post('/api/open', {'path': str(SAMPLE_PVF)})
+        self.assertTrue(r['opened'])
+        files = get('/api/files?limit=5')['files']
+        self.assertEqual(len(files), 5)
+        content = get('/api/file?path=' + urllib.parse.quote(TARGET))
+        self.assertIn('[drop prob count]', content['content'])
+
+
+if __name__ == '__main__':
+    unittest.main()
