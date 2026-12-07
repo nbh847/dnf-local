@@ -16,6 +16,8 @@ dnf-local/
 │   ├── 客户端/                 # DNF.exe、Script.pvf、登录器、ImagePacks、配置
 │   │   ├── start/             # QQLogin.exe 与 S2A3.NativeLogin.dll 登录入口
 │   │   └── diagnostics/       # 客户端退出/异常记录
+│   ├── ReleasePvfStudio2/     # 已废弃：另存为会破坏 PVF，禁止再用（保留作历史资料）
+│   ├── 经济自循环合集/        # 第三方 PVF 加强包（与本项目 PVF 不同源，仅供研究）
 │   └── 服务端/
 │       ├── host.json          # 服务端总配置：端口、核心/GM/数据库/PVF 路径
 │       ├── 启动.cmd / 停止.cmd # 控制台启动与停服入口
@@ -34,8 +36,8 @@ dnf-local/
 
 - 项目说明与使用手册：`README.md`
 - 当前进度与验证快照：`ROADMAP.md`
-- 研究笔记：`docs/research/`（01 运行机制、02 PVF 修改路线、03 PVF 内容地图、04 PVF 编辑回写验证、05 NPK 资源补丁机制、06/07 第三方加强内容评估与改动清单、08 掉落物品名称显示排查、09 轻量本地架构原理）
-- 可复用脚本：`scripts/`（研究过程中产生的、有复用价值的工具脚本）
+- 研究笔记：`docs/research/`（01 运行机制、02 PVF 修改路线、03 PVF 内容地图、04 PVF 编辑回写验证、05 NPK 资源补丁机制、06/07 第三方加强内容评估与改动清单、08 掉落物品名称显示排查、09 轻量本地架构原理、10 经济自循环合集概率提升改法、11 Squirrel/NUT API 清单、12 pvfStudio2 Web API）
+- 可复用脚本：`scripts/`（`compare_pvf_exports.py`、`npk_inspect.py`、`export_nut_api.py` 从工具库导出 Squirrel API 清单）
 
 ## 约定与注意事项
 
@@ -44,6 +46,10 @@ dnf-local/
 - 修改任何游戏文件前先正常停服，并备份 `S2A3单机版/服务端/数据` 目录。
 - 改 PVF 前同时备份客户端与服务端两份 `Script.pvf`；两份内容目前哈希不同，不可互相直接覆盖。
 - 参数优先级：能用服务端明文配置实现的，不动 PVF；必须改 PVF 时一次只改一个参数。
+- **PVF 工具统一用本项目自研的 `pvfOne/`**（GUI + HTTP API + CLI，exe 可执行）。这是唯一正式的 PVF 查看/编辑工具。
+- **禁用 pvfStudio2（ReleasePvfStudio2）**：它的「另存为」会整包重打包 PVF，生成服务端无法启动的文件（报 `Original town entry definitions are invalid` + `S2A3_HOST_FAILED`），即使是空保存也失败。仅保留目录作为历史资料，不要再用它导出或回写 PVF。原因见 `docs/research/13-PVF加解密机制.md`。
+- **禁用 pvfUtility**：已明确停用，不要启动 `pvfUtility.exe`。
+- **PVF 回写必须用定点修改**：pvfOne 只替换目标文件的数据块、不重打包，保持 PVF 物理结构不变。绝不用整包另存为。加解密算法见 `docs/research/13-PVF加解密机制.md`。
 - `Script.pvf`、SQLite 存档、`ImagePacks*` 为大体积二进制，不作为文本审阅对象。
 
 ## 项目红线

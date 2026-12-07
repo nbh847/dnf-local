@@ -13,6 +13,16 @@
 .tmp/
 .claude/settings.local.json
 
+# Python virtual environment
+.venv/
+venv/
+__pycache__/
+*.pyc
+
+# PyInstaller build artifacts (exe in dist/ is kept as deliverable)
+pvfOne/build/
+pvfOne/*.spec
+
 # Local research artifacts (extracted PVF contents, backups, logs)
 docs/research/extracted/
 *.bak

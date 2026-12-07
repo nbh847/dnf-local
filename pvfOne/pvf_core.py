@@ -1,0 +1,210 @@
+"""pvfOne 核心库：PVF 老格式（GUID 头）的解析、解密、定点修改。
+
+算法来源与实证见 docs/research/13-PVF加解密机制.md。
+关键能力：定点替换单个文件的数据块，保持 PVF 物理结构不变，不重打包。
+"""
+
+from __future__ import annotations
+
+import struct
+import zlib
+from dataclasses import dataclass
+from pathlib import Path
+
+M = 0xFFFFFFFF
+KEY_CONST = 0x81A79011  # 社区文档常量；本机 S2A3 变体实测直接用 crc 作 key
+
+
+def ror(v: int, n: int) -> int:
+    return ((v >> n) | (v << (32 - n))) & M
+
+
+def rol(v: int, n: int) -> int:
+    return ((v << n) | (v >> (32 - n))) & M
+
+
+def decrypt_block(buf: bytearray, crc: int) -> None:
+    """原地解密：每 4 字节 XOR crc 后循环右移 6 位。"""
+    for i in range(0, len(buf), 4):
+        v = struct.unpack_from('<I', buf, i)[0]
+        struct.pack_into('<I', buf, i, ror((v ^ crc) & M, 6))
+
+
+def encrypt_block(buf: bytearray, crc: int) -> None:
+    """原地加密（解密的逆运算）。"""
+    for i in range(0, len(buf), 4):
+        v = struct.unpack_from('<I', buf, i)[0]
+        struct.pack_into('<I', buf, i, (rol(v, 6) ^ crc) & M)
+
+
+@dataclass
+class PVFEntry:
+    file_no: int
+    path: str
+    file_len: int
+    file_crc: int
+    rel_off: int
+    crc_offset: int  # 该条目 fileCrc32 字段在目录树明文里的字节偏移
+
+
+@dataclass
+class PVFHeader:
+    uuid_len: int
+    uuid: str
+    file_version: int
+    dir_len: int
+    dir_crc: int
+    file_count: int
+    tree_offset: int
+
+
+class PVFFile:
+    """打开一个 PVF，提供读取与定点修改能力。
+
+    用法：
+        pvf = PVFFile('Script.pvf')
+        pvf.list_files()
+        text = pvf.read_text('etc/xxx.etc')
+        pvf.replace_bytes('etc/xxx.etc', b'924300', b'500000')
+        pvf.save('out.pvf')
+    """
+
+    def __init__(self, path: str | Path):
+        self.path = Path(path)
+        self.data = bytearray(self.path.read_bytes())
+        self.header = self._parse_header()
+        self.tree_plain = bytearray(
+            self.data[self.header.tree_offset:self.header.tree_offset + self.header.dir_len]
+        )
+        decrypt_block(self.tree_plain, self.header.dir_crc)
+        self.entries = self._parse_tree()
+        self._index = {e.path: e for e in self.entries}
+        self._dirty_entries: dict[str, tuple[bytes, int]] = {}  # path -> (new plain, new crc)
+
+    def _parse_header(self) -> PVFHeader:
+        d = self.data
+        uuid_len = struct.unpack_from('<I', d, 0)[0]
+        uuid = bytes(d[4:4 + uuid_len]).decode('ascii')
+        o = 4 + uuid_len
+        file_version = struct.unpack_from('<I', d, o)[0]; o += 4
+        dir_len = struct.unpack_from('<I', d, o)[0]; o += 4
+        dir_crc = struct.unpack_from('<I', d, o)[0]; o += 4
+        file_count = struct.unpack_from('<i', d, o)[0]; o += 4
+        return PVFHeader(uuid_len, uuid, file_version, dir_len, dir_crc, file_count, o)
+
+    def _parse_tree(self):
+        entries = []
+        buf = self.tree_plain
+        o = 0
+        while o + 12 <= len(buf):
+            file_no = struct.unpack_from('<i', buf, o)[0]; o += 4
+            path_len = struct.unpack_from('<i', buf, o)[0]; o += 4
+            if path_len < 0 or path_len > 1000 or o + path_len + 12 > len(buf):
+                break
+            path = bytes(buf[o:o + path_len]).decode('cp949', 'replace'); o += path_len
+            file_len = struct.unpack_from('<i', buf, o)[0]; o += 4
+            crc_off = o
+            file_crc = struct.unpack_from('<I', buf, o)[0]; o += 4
+            rel_off = struct.unpack_from('<i', buf, o)[0]; o += 4
+            entries.append(PVFEntry(file_no, path, file_len, file_crc, rel_off, crc_off))
+        return entries
+
+    @property
+    def data_start(self) -> int:
+        return self.header.tree_offset + self.header.dir_len
+
+    def entry(self, path: str) -> PVFEntry | None:
+        return self._index.get(path)
+
+    def search(self, keyword: str, limit: int = 100) -> list[str]:
+        kw = keyword.lower()
+        return [p for p in self._index if kw in p.lower()][:limit]
+
+    def list_files(self, prefix: str = '', limit: int = 0) -> list[str]:
+        paths = [e.path for e in self.entries if e.path.startswith(prefix)]
+        return paths[:limit] if limit else paths
+
+    def read_bytes(self, path: str, use_pending: bool = True) -> bytes:
+        if use_pending and path in self._dirty_entries:
+            return self._dirty_entries[path][0]
+        e = self.entry(path)
+        if not e:
+            raise KeyError(path)
+        pad = (e.file_len + 3) & ~3
+        blk = bytearray(self.data[self.data_start + e.rel_off:self.data_start + e.rel_off + pad])
+        decrypt_block(blk, e.file_crc)
+        return bytes(blk[:e.file_len])
+
+    def read_text(self, path: str, encoding: str = 'cp949') -> str:
+        return self.read_bytes(path).decode(encoding, 'replace')
+
+    def replace_bytes(self, path: str, old: bytes, new: bytes, expected_count: int = 1) -> int:
+        """定点字节替换：要求 old 出现次数精确等于 expected_count，且新旧等长。"""
+        if len(old) != len(new):
+            raise ValueError('新旧字节长度必须一致（保持文件长度不变）')
+        plain = bytearray(self.read_bytes(path))
+        n = bytes(plain).count(old)
+        if n != expected_count:
+            raise ValueError(f'期望 {old!r} 出现 {expected_count} 次，实际 {n} 次')
+        plain = plain.replace(old, new)
+        self._stage(path, bytes(plain))
+        return n
+
+    def write_bytes(self, path: str, plain: bytes) -> None:
+        """整文件替换（长度必须与原文件一致，保证定点写回）。"""
+        e = self.entry(path)
+        if not e:
+            raise KeyError(path)
+        if len(plain) != e.file_len:
+            raise ValueError(f'长度必须保持 {e.file_len}，当前 {len(plain)}')
+        self._stage(path, plain)
+
+    def _stage(self, path: str, plain: bytes) -> None:
+        new_crc = zlib.crc32(plain) & M
+        self._dirty_entries[path] = (plain, new_crc)
+        # 同步更新目录树明文里的 fileCrc32（后续 save 时统一加密写回）
+        e = self.entry(path)
+        struct.pack_into('<I', self.tree_plain, e.crc_offset, new_crc)
+
+    def save(self, dst: str | Path) -> Path:
+        """定点写回：只替换改动文件的数据块 + 重新加密目录树，头部与文件数不变。"""
+        out = bytearray(self.data)
+        # 重新加密目录树（key 仍是原 dir_crc，头部不变）
+        tree_enc = bytearray(self.tree_plain)
+        encrypt_block(tree_enc, self.header.dir_crc)
+        out[self.header.tree_offset:self.header.tree_offset + self.header.dir_len] = tree_enc
+
+        for path, (plain, new_crc) in self._dirty_entries.items():
+            e = self.entry(path)
+            pad = (e.file_len + 3) & ~3
+            blk = bytearray(plain) + bytearray(pad - len(plain))
+            encrypt_block(blk, new_crc)
+            pos = self.data_start + e.rel_off
+            out[pos:pos + pad] = blk
+
+        dst = Path(dst)
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        dst.write_bytes(out)
+        return dst
+
+    def diff_summary(self, other: str | Path) -> dict:
+        """与另一份 PVF 做字节差异摘要（用于验证定点修改）。"""
+        b = Path(other).read_bytes()
+        a = bytes(self.data)
+        if len(a) != len(b):
+            return {'same_size': False, 'size_a': len(a), 'size_b': len(b)}
+        diff = [i for i in range(len(a)) if a[i] != b[i]]
+        ranges = []
+        if diff:
+            s = p = diff[0]
+            for i in diff[1:]:
+                if i > p + 1:
+                    ranges.append((s, p)); s = i
+                p = i
+            ranges.append((s, p))
+        return {
+            'same_size': True,
+            'size': len(a),
+            'diff_bytes': len(diff),
+            'ranges': [(hex(s), hex(e), e - s + 1) for s, e in ranges],
+        }

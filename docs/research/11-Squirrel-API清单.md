@@ -1,0 +1,1250 @@
+# Squirrel / NUT API 清单
+
+> 从 `S2A3单机版\ReleasePvfStudio2\data\db\nut-api-comments.db` 导出，共 1166 条。
+> 这些是 DNF 脚本（`.nut`）里调用的 Squirrel 运行时函数，用于代码补全和查签名。
+> 注意：这不是 pvfStudio2 的 HTTP Web API，两者无关。Web API 只有 ImportFile/ImportFiles 两个端点。
+
+## 分类概览
+
+- 无注释：462 条
+- 全局函数：277 条
+- IRDSQRCharacter：211 条
+- CNSquirrelAppendage：37 条
+- CSQCommonVarlist：36 条
+- animation：27 条
+- CNAvenger：26 条
+- IControl：24 条
+- CNRDPassiveObject：12 条
+- CNRDSkill：12 条
+- IMouse：12 条
+- CNTimer：9 条
+- CNRDObjectManager：7 条
+- BoundingBox：4 条
+- CNFlashScreen：3 条
+- AttackInfo：3 条
+- IRDAICharacter：2 条
+- CNRDMap：1 条
+- CNRDPooledObject：1 条
+
+## 无注释（462 条）
+
+- `abs`
+- `acall`
+- `acos`
+- `addParameter`
+- `addSkill`
+- `addSkillLevelAppendage`
+- `addSkillLoad`
+- `append`
+- `apply`
+- `applyBoundingBoxRate`
+- `array`
+- `asin`
+- `assert`
+- `atan`
+- `atan2`
+- `bindenv`
+- `bool isAutoDestroy_`
+- `bool isIgnoreDieHard_`
+- `bool useWeapon`
+- `bool xFlip`
+- `call`
+- `callBackAllObject`
+- `capture`
+- `ceil`
+- `changeAI_MoveSpecificPos_WithAStar`
+- `checkModuleType`
+- `class AppendageInfo`
+- `class AttackInfo`
+- `class AttackInfoPacket`
+- `class BoundingBox : constructor`
+- `class CNAttractionForceAura : IRDAppendage`
+- `class CNAuraMasterAttract : CNRDAuraMaster`
+- `class CNAvenger : CNPriest`
+- `class CNChangeHp : IRDAppendage`
+- `class CNChangeStatus : IRDAppendage`
+- `class CNFlashScreen : CNRDObject`
+- `class CNImagePackEx`
+- `class CNOcularSpectrum : IRDAppendage`
+- `class CNPriest : IRDCharacter`
+- `class CNRDAnimation`
+- `class CNRDAuraMaster : IRDAppendage`
+- `class CNRDMap`
+- `class CNRDObject`
+- `class CNRDObjectManager`
+- `class CNRDObjectParticleCreater : CNRDParticleCreater`
+- `class CNRDParticleCreater`
+- `class CNRDPassiveObject : IRDCollisionObject`
+- `class CNRDSkill`
+- `class CNRDSkillManager`
+- `class CNRDStage`
+- `class CNSimpleChangeStatus : CNChangeStatus`
+- `class CNSkillLoad`
+- `class CNSkillLoadManager`
+- `class CNSquirrelAppendage : IRDAppendage`
+- `class CNSquirrelAuraMaster : CNRDAuraMaster`
+- `class CNSquirrelPassiveObject : CNRDPassiveObject`
+- `class CNTimer`
+- `class CSQCommonVarlist`
+- `class EventTimer`
+- `class IControl`
+- `class IMouse`
+- `class IRDActiveObject : IRDCollisionObject`
+- `class IRDAICharacter : IRDCharacter`
+- `class IRDAppendage`
+- `class IRDCharacter : IRDActiveObject`
+- `class IRDCollisionObject : CNRDObject`
+- `class IRDMonster : IRDActiveObject`
+- `class IRDSQRCharacter : IRDCharacter`
+- `class KeyFrame`
+- `class ParticleInfo`
+- `class stBinaryData`
+- `clear`
+- `clearParameter`
+- `close`
+- `CNTimer useTimer_`
+- `collectgarbage`
+- `compilestring`
+- `constructor`
+- `cos`
+- `CSQCommonVarlist sq_var`
+- `decreaseLoadCount`
+- `deletePointer`
+- `dofile`
+- `dummy`
+- `enabledebuginfo`
+- `endCreateSpectrum`
+- `eos`
+- `EventTimer sq_timer_`
+- `EventTimer timer_`
+- `exp`
+- `extend`
+- `fabs`
+- `file`
+- `filter`
+- `find`
+- `float changeStatusLevel`
+- `float changeStatusProb`
+- `float power`
+- `float stuckRate`
+- `floor`
+- `flush`
+- `flushCommandEnable`
+- `flushPassiveSkills`
+- `flushSkillParameter`
+- `format`
+- `get_obj_vector_index`
+- `getActive`
+- `getAICharacterIndex`
+- `GetAppendageMap`
+- `getAttackAni`
+- `getCollision`
+- `getCurrentCoolTime`
+- `getCurrentMapXPos`
+- `getCurrentMapYPos`
+- `getCurrentSkillTree`
+- `getdelegate`
+- `getEmptySlot`
+- `getEndCoolTime`
+- `getEventMaxCount`
+- `getEventTerm`
+- `GetGraphicEffect`
+- `GetImage`
+- `getInconIndex`
+- `getinfos`
+- `getItemManager`
+- `getLastAlsObject`
+- `getLastEventTime`
+- `getLayerAnimation`
+- `getMainControl`
+- `GetMouseTask`
+- `GetMouseWheelDelta`
+- `getNextEventTime`
+- `getParticleInfo`
+- `getQuickSlotNumber`
+- `getRangeLoopCount`
+- `GetRButton`
+- `getRemainLoadNumber`
+- `getroot`
+- `getroottable`
+- `getSize`
+- `getSkill`
+- `getSkillLoad`
+- `getSlotindex`
+- `getSlotNumber`
+- `getstackinfos`
+- `getStaticVar`
+- `getThrowChargeTime`
+- `getThrowElement`
+- `getThrowIndex`
+- `getThrowShootTime`
+- `getThrowState`
+- `getValidTime`
+- `increaseLoadCount`
+- `insert`
+- `int APID_AT_MAGE_ELEMENT_SHIELD`
+- `int APID_COMMON`
+- `int APID_MAGIC_SHIELD`
+- `int APID_RESONANCE`
+- `int APID_SKILL_ELEMENTAL_CHAIN_DARK`
+- `int APID_SKILL_ELEMENTAL_CHAIN_FIRE`
+- `int APID_SKILL_ELEMENTAL_CHAIN_LIGHT`
+- `int APID_SKILL_ELEMENTAL_CHAIN_WATER`
+- `int APID_SKILL_ELEMENTAL_CHANGE`
+- `int APID_SKILL_LIGHT_ENCHANT_WEAPON`
+- `int backForce`
+- `int changeStatusdamage`
+- `int changeStatusDuration`
+- `int changeStatusType`
+- `int element`
+- `int eType`
+- `int hitStunTimeAttackerDamager`
+- `int itemIndex_`
+- `int knockBackType`
+- `int nGravity`
+- `int nHorizonAngle`
+- `int nRollAngle`
+- `int nVerticalAngle`
+- `int powerRate`
+- `int sizeRate`
+- `int upForce`
+- `IRDActiveObject parent_`
+- `IRDCollisionObject source_`
+- `isAICharacter`
+- `isBoolArray`
+- `isCooling`
+- `isDebugMode`
+- `isEnableBasicAttack`
+- `isGm`
+- `isOnEvent`
+- `isRelaxedCheck`
+- `isSameObject`
+- `IsSquirrelAppendage`
+- `IsUseDirectInputMouse`
+- `len`
+- `loadfile`
+- `log`
+- `log10`
+- `lstrip`
+- `map`
+- `match`
+- `newthread`
+- `pacall`
+- `pcall`
+- `PI`
+- `pop`
+- `pow`
+- `print`
+- `printc`
+- `Proc`
+- `push`
+- `pushAppendage`
+- `PushAppendageMap`
+- `pushPassiveObj`
+- `rand`
+- `RAND_MAX`
+- `rawdelete`
+- `rawget`
+- `rawin`
+- `rawset`
+- `readblob`
+- `readBool`
+- `readByte`
+- `readDword`
+- `readFloat`
+- `readn`
+- `readWord`
+- `reduce`
+- `regexp`
+- `releaseClip`
+- `remove`
+- `resetInstant`
+- `resize`
+- `resizeAbsolute`
+- `Restart`
+- `reverse`
+- `rstrip`
+- `search`
+- `seek`
+- `setAICharacterIndex`
+- `setAppendCauseSkill`
+- `setAttractionInfo`
+- `setBoolArray`
+- `setBreak`
+- `setClip`
+- `setCurrentEffect`
+- `setCurrentEffectNoChild`
+- `setCurrentFrame`
+- `setCurrentRotate`
+- `setdebughook`
+- `setdelegate`
+- `setEnableBasicAttack`
+- `setEnd`
+- `seterrorhandler`
+- `setEventMaxCount`
+- `setEventOnStart`
+- `setEventTerm`
+- `setIsCustomSelectSkill`
+- `setItemManager`
+- `SetLButton`
+- `setLoop`
+- `setMapOriginalAICharacter`
+- `SetMouseWheelDelta`
+- `SetMouseWheelDown`
+- `SetMouseWheelUp`
+- `setParameter`
+- `setParent`
+- `SetPos`
+- `SetPosBasedOnGameWindow`
+- `setRangeLoopCount`
+- `SetRButton`
+- `setRelaxedCheck`
+- `setroot`
+- `setroottable`
+- `setShowEquipmentLayer`
+- `setSkill`
+- `setStartCool`
+- `setSummonMaster`
+- `setThrowElement`
+- `setValidTime`
+- `sin`
+- `slice`
+- `sort`
+- `split`
+- `sq_AddAimPointMark`
+- `sq_AddAttractAimPointMark`
+- `sq_AddChangeStatus`
+- `sq_AddfRotateAngle`
+- `sq_AddLayerAnimation`
+- `sq_AddObjectParticleCreater`
+- `sq_AddObjectTarget`
+- `sq_AddSetStatePacketActiveObject`
+- `sq_AddSquirrelAuraMaster`
+- `sq_AnimationSetPause`
+- `sq_Append`
+- `sq_ApplySkillCommand`
+- `sq_Atan2`
+- `sq_AtrractionForce`
+- `sq_BinaryGetByte`
+- `sq_BinaryGetDWord`
+- `sq_BinaryGetFloat`
+- `sq_BinaryGetReadSize`
+- `sq_BinaryGetWord`
+- `sq_BinaryParameterGetByte`
+- `sq_BinaryParameterGetDWord`
+- `sq_BinaryParameterGetReadSize`
+- `sq_BinaryParameterGetWord`
+- `sq_BottomCreateFlash`
+- `sq_ChangeThrowState`
+- `sq_covercreateFlash`
+- `sq_CreateAddObjectParticle`
+- `sq_CreateAppenage`
+- `sq_CreateCNRDPooledObject`
+- `sq_CreateFlash`
+- `sq_CreateParticle`
+- `sq_CreateParticleCreater`
+- `sq_CurrentAnimationProc`
+- `sq_DeleteParticleCreater`
+- `sq_DrawBox`
+- `sq_DrawCircle`
+- `sq_DrawCurrentAnimationFrameShadow`
+- `sq_DrawLine`
+- `sq_DrawShadowLayerAnimationInfo`
+- `sq_DrawSkillCustomUIOnlyRemainCount`
+- `sq_EffectLayerAppendage`
+- `sq_FindEnemyTarget`
+- `sq_FindFirstTarget`
+- `sq_FindLastMovablePos`
+- `sq_FindNextTarget`
+- `sq_FindTarget`
+- `sq_GetActiveObject`
+- `sq_GetActObjectOffsetBoundRect`
+- `sq_GetAimPosY`
+- `sq_GetAnifRotateAngle`
+- `sq_GetAttackCancelStartFrame`
+- `sq_GetAttractAimPosX`
+- `sq_GetAttractAimPosY`
+- `sq_GetAutoLayerWorkAnimation`
+- `sq_GetBoundRect`
+- `sq_GetColObjGroup`
+- `sq_GetColObjId`
+- `sq_getCreator`
+- `sq_GetCurrentFrameTime`
+- `sq_GetDashAttackInfo`
+- `sq_GetDashAttackSlideStopFrame`
+- `sq_GetDelaySumAnimation`
+- `sq_GetFrameStartTime`
+- `sq_GetGrabActiveObject`
+- `sq_GetInputDirection`
+- `sq_GetJumpAttackInfo`
+- `sq_GetJumpUpStartFrame`
+- `sq_GetLayerAnimation`
+- `sq_GetLayerAnimationInfo`
+- `sq_GetLayerCurrentAnimation`
+- `sq_getMyCharacter`
+- `sq_GetMyObject`
+- `sq_GetObjectFromUID`
+- `sq_GetobjectParticleCreaters`
+- `sq_GetObjectWorldTime`
+- `sq_GetParent`
+- `sq_GetParentSkillSubState`
+- `sq_GetParentState`
+- `sq_GetPos`
+- `sq_GetPower`
+- `sq_getRandomFloat`
+- `sq_GetRGB`
+- `sq_GetSkillIndex`
+- `sq_GetSkillPowerWithAttackBonusRate`
+- `sq_GetSkillScriptDataInt`
+- `sq_getSquirrelAuraMaster`
+- `sq_GetStrikerSkillUi`
+- `sq_getVectorSize`
+- `sq_IsAppendageGrabbed`
+- `sq_IsAppendageValid`
+- `sq_IsEnableMove`
+- `sq_IsIgnoreOpenPopupCreator`
+- `sq_IsKey`
+- `sq_IsPause`
+- `sq_isSendTimeOutPacket`
+- `sq_JumpDownStartFrame`
+- `sq_JumpLandStartFrame`
+- `sq_LoadEffectAnis`
+- `sq_MoveToAppendage`
+- `sq_PlayMoveSound`
+- `sq_ProcAnimation`
+- `sq_ProcDash`
+- `sq_PutPixel`
+- `sq_RemoveAimPointMark`
+- `sq_RemoveAttractAimPointMark`
+- `sq_RemoveMoveParticle`
+- `sq_ResetStateTimer`
+- `sq_RestartParticle`
+- `sq_SafeDelete`
+- `sq_SendCreatePassiveObjectPacketFromPassive`
+- `sq_SendCreatePassiveObjectPacketParticleInfo`
+- `sq_SendHitObjectPacketByCustomAttackIndex`
+- `sq_SetAimPointMarkPosition`
+- `sq_SetAppendageGrabbed`
+- `sq_SetAppendageValid`
+- `sq_SetApplyConversionSkill`
+- `sq_SetAttackBonusRateByLevelData`
+- `sq_SetAttackPowerWithPassive`
+- `sq_SetAttractAimInfo`
+- `sq_SetAttractAimPointMarkPosition`
+- `sq_SetChangeStatusIntoAttackInfoWithEtc`
+- `sq_SetCNRDObjectParticlePos`
+- `sq_SetCurrentAllPos`
+- `sq_SetCurrentAnimationShoot`
+- `sq_SetCurrentAnimationThrow`
+- `sq_SetCurrentAttackBackForce`
+- `sq_SetCurrentAttackDirection`
+- `sq_SetCurrentAttackUpForce`
+- `sq_SetCurrentDirection`
+- `sq_SetCurrentMyPos`
+- `sq_SetCurrentTimeByFrame`
+- `sq_SetCustomRotate`
+- `sq_SetDirection`
+- `sq_SetDrawLayerShadow`
+- `sq_SetEnableCancelSkill`
+- `sq_SetEnableKeyInputType`
+- `sq_SetfindNearLinearMovablePos`
+- `sq_SetHideFrameCNLabelHyperLink`
+- `sq_SetMaxHitCounterPerObject`
+- `sq_SetMoveParticle`
+- `sq_SetMoveParticleTime`
+- `sq_SetObjectParticlePos`
+- `sq_SetObjectParticleTime`
+- `sq_SetParticleAddObject`
+- `sq_SetParticleRestart`
+- `sq_SetParticleSetPos`
+- `sq_SetPause`
+- `sq_SetPowerByLevelData`
+- `sq_SetSkillSubState`
+- `sq_SetSoundTagDie`
+- `sq_SetValid`
+- `sq_SetVisibleControl`
+- `sq_SetZAccel`
+- `sq_ShakeScreen`
+- `sq_summonAiCharacter`
+- `sqrt`
+- `srand`
+- `strip`
+- `tan`
+- `tell`
+- `tochar`
+- `tofloat`
+- `tointeger`
+- `tolower`
+- `top`
+- `tostring`
+- `toupper`
+- `type`
+- `updateSkillTree`
+- `use`
+- `weakref`
+- `writeblob`
+- `writeBool`
+- `writeByte`
+- `writeclosuretofile`
+- `writeDword`
+- `writeFloat`
+- `writen`
+- `writeWord`
+
+## 全局函数（277 条）
+
+- `setCurrentAnimationFromCutomIndex(AniCustomIndex)` -- 从自定义索引处设置Ani动画文件
+- `sq_Abs(number)` -- 求绝对值
+- `sq_AccelMoveToAppendage(TargetObject, obj, ObjectpPos, XDis, YDis, ZDis, MoveTime, Bool1, Apd, Bool2)` -- 以加速度方式移动到指定位置
+- `sq_AccelMoveToAppendageForce(TargetObject, obj, ObjectpPos, XDis, YDis, ZDis, MoveTime, Bool1, Apd, Bool2)` -- 将对象以加速度方式移动到指定距离
+- `sq_AddAttackBox(animation, Xpos, Ypos, Zpos, XSize, YSize, ZSize)` -- 附加一个攻击框
+- `sq_AddDrawOnlyAniFromParent(obj, AniRoute, X, Y, Z)` -- 从父对象绘制纯Ani图像对象
+- `sq_addFlashScreen(flashScreenObj, StartTime, StayTime, EndTime, Alpha, RGB, GraphicEffect, DrawLayer)` -- 添加闪屏对象(先获得一个闪屏对象，然后再次发动另外的闪屏参数)
+- `sq_AddHitObject(obj, damager)` -- 设置完成击打(可以使得一个对象在并未对一个目标进行攻击时，就判定自身已打击过该对象 如果对一个不能重置攻击框的目标使用，会导致该对象无法打击被传入的敌人)
+- `sq_AddMessage(MessageNum)` -- 发送内部消息
+- `sq_AddMessagePrintf(messagePartA, messagePartB)` -- 发送内部消息:AB两个信息会被拼凑到一块
+- `sq_AddObject(parentObj, childObj, childType, bool)` -- 给对象增加一个子对象
+- `sq_AddParticleObject(obj, particleCreater)` -- 附加一个粒子对象
+- `sq_AddSetStatePacketCollisionObject(Actobj, State, Uk1, Priority, Bool)` -- 设置碰撞对象状态
+- `sq_ALPHA(Num)` -- 设置阿尔法值(透明度)
+- `sq_AniLayerListSize(Animation)` -- 计算当前时装图层的数量
+- `sq_AnimationProc(ani)` -- 对ani对象进行处理(一般和sq_drawCurrentFrame一起使用)
+- `sq_AttractToMe(obj, Capture, ToMeDis, AttractPower)` -- 吸附到我周边(该函数要配合setAppendage使用，不然无法销毁)
+- `sq_BinaryParameterGetFloat()`
+- `sq_BinaryParameterStartWrite()` -- 开始对二进制写入参数
+- `sq_BinaryParameterWriteBool(Bool)` -- 对二进制写入(Bool)参数
+- `sq_BinaryParameterWriteByte(byte)` -- 对二进制写入(Byte)参数
+- `sq_BinaryParameterWriteDword(Dword)` -- 写入四个字节数，范围0~2^32-1(最大值：2, 147, 483, 647)
+- `sq_BinaryParameterWriteFloat(float)` -- 对二进制写入(浮点数float)参数
+- `sq_BinaryParameterWriteWord(Word)` -- 对二进制写入(Word)参数
+- `sq_BinaryStartWrite()` -- 开始对二进制写入参数 一般用于创建被动对象前传递参数用的
+- `sq_BinaryWriteBool(Bool)` -- 对二进制写入(Bool)参数
+- `sq_BinaryWriteByte()`
+- `sq_BinaryWriteDword(Dword)` -- 对二进制写入(Dword)参数
+- `sq_BinaryWriteFloat(float)` -- 对二进制写入(浮点数float)参数
+- `sq_BinaryWriteWord(Word)` -- 对二进制写入(Word)参数
+- `sq_ChangeAttackTypeToOpposite(attack_info)` -- 改变攻击类型为相反的属性(即物攻改魔攻)
+- `sq_ChangeDrawLayer(obj, DrawLayer)` -- 改变绘制图层类型
+- `sq_ClearAttackBox(animation)` -- 清除攻击框
+- `sq_Cos(angle)` -- 从角度值获取余弦的弧度
+- `sq_CosTable(angle)` -- 从角度值获取余弦
+- `sq_CreateAnimation(Name, AniRoute)` -- 创建一个Ani对象,该函数需要搭配其他函数才能完整的生成出一个ani图形对象，具体操作请自行搜索官方nut实例；
+- `sq_createAttackObjectWithPath(obj, AniRoute, AttackInfo, Bool, Power, AttackSize, X, Y, Z)` -- 创建路径动画攻击特效
+- `sq_CreateChangeStatus(ChangeStatusType, Bool, ChangeValue, ValidTime)` -- 创建一个能力值变化,需要配合 sq_Append(obj, obj, Apd); 一起使用
+- `sq_CreateCharacter()`
+- `sq_createCommonElementalAttack(obj, ElementalType, Xpos, Ypos, Zpos, NewAttackInfo)` -- 创建一个属性爆炸
+- `sq_CreateDrawOnlyObject(obj, AniRoute, DrawLayer, Bool)` -- 创建一个唯一绘制图象
+- `sq_CreateParticleByGlobal(ParticleType, obj, Xpos, Ypos, Zpos, Bool, Interval, Unknown, CreateNum)` -- 创建一个全局粒子效果
+- `sq_CreatePassiveObjectAfterWarning(obj, index, skillLevel, ptl)` -- 创建带警告标志的被动对象
+- `sq_CreatePooledObject(ani, Bool)` -- 创建对象池
+- `sq_DeleteAni(Animation)` -- 删除Ani指向文件
+- `sq_drawCurrentFrame(ani, posX, posY, isFlip)` -- 在屏幕内绘制ani对象
+- `sq_drawCurrentFrameEffect_SIMPLE(Ani, Xpos, Ypos, Frame, Rgba, Alpha, Byeing)` -- 绘制指定帧
+- `sq_DrawSkillIcon(sklObj, XPos, YPos, Alpha)` -- 绘制技能图标
+- `sq_DrawSpecificFrame(Ani, Xpos, Ypos, Uk1, FrameIndex, Uk2, Uk3)` -- 绘制指定帧
+- `sq_DrawSpecificFrameEffect_SIMPLE(Ani, Xpos, Ypos, Frame, Rgba, Alpha, Byeing)` -- 绘制特定帧(有染色/透明度功能) 仅能在绘制的回调函数下运行才有效
+- `sq_drawToolTip(x, y, color, unknown1, unknown2, textId, unknown3, unknown4, unknown5)` -- 绘制屏幕信息
+- `sq_EffectLayerAppendageOnlyBody(obj, Rgba, Visible, Stime, Ltime, Eime)` -- 对层类效果附属物(只对人物生效，其他技能Als不生效)
+- `sq_EndDrawCastGauge(obj)` -- 结束绘制技能的施放读条
+- `sq_FindShootingTarget(obj, x, y, z, horizontalAngle, verticalAngle, horizontalCorrection, verticalCorrection, maxDistance, xRange, yRange, zRange)` -- 获取射击目标
+- `sq_flashScreen(obj, StartTime, ExistTime, EndTimer, Visibility, Rgba, GraphicEffect, DrawLayer)` -- 设置闪屏
+- `sq_GetAbilityConvertRate(obj, TypeNum)` -- 获取能力转换率
+- `sq_GetAccel(startInt, finalInt, currentValue, useTime, bool)` -- 获取一个加速变动的数值， 数字会从起始值逐渐向目标值靠拢(proc中运行)
+- `sq_GetAngleDistanceXPos()`
+- `sq_GetAniFrameNumber(animation, uk)` -- 获取Ani的最大帧数
+- `sq_getAniLayerListObject(Animation, LayerNum)` -- 获取当前时装图层的对象
+- `sq_GetAnimationFrameIndex(animation)` -- 获取当前ani正在播放的帧号
+- `sq_GetAniRealImageSize(ani, rect)` -- 获取ani真实img图像大小
+- `sq_GetAppendageAttacker()`
+- `sq_GetAttackBonusRate(Skill_Index, Skill_NumIndex, Skill_DamageRate)` -- 获取百分比攻击力
+- `sq_GetAttackBoundRect(ani)` -- 获取攻击矩形
+- `sq_GetAttackInfoHitDelayRateDamager(attackerInfo)` -- 获取打击敌人僵直时间比率
+- `sq_GetAttackType(attackInfo)` -- 获取攻击类型
+- `sq_GetAttractionForce()`
+- `sq_GetBonusRateWithPassive(Skill, State, CustomValue, Ratio)` -- 获取百分比类的伤害数据(其他职业用)
+- `sq_GetBoundingBoxXSize(boundBox)` -- 获取攻击X轴的大小
+- `sq_GetCastSpeed(obj)` -- 获取人物当前的施放速度
+- `sq_GetCastTime(obj, Skill_index, Skill_level)` -- 获取技能的施放时间(读条)
+- `sq_GetCenterXPos(boundingBox)` -- 获取打击时的中心X坐标
+- `sq_GetCenterZPos(boundingBox)` -- 获取打击时的中心Z坐标
+- `sq_GetCNRDObjectToActiveObject(obj)` -- 将基础类对象转换到活动类对象
+- `sq_GetCNRDObjectToAICharacter(obj)` -- 将角色类对象转换到apc对象
+- `sq_GetCNRDObjectToCharacter(obj)` -- 将基础类对象转换到角色类对象
+- `sq_GetCNRDObjectToCollisionObject(obj)` -- 将基础类对象转换到碰撞类对象
+- `sq_GetCNRDObjectToFlashScreen(obj)` -- 基础类对象转为Flash屏幕对象
+- `sq_GetCNRDObjectToMonster(obj)` -- 基础类对象转为怪物对象
+- `sq_GetCNRDObjectToSQRCharacter(obj)` -- 将基础类对象转换到角色类对象
+- `sq_GetCurrentAnimation(obj)` -- 获取当前的Ani
+- `sq_GetCurrentAttackBonusRate(obj)` -- 获取当前攻击百分比
+- `sq_GetCurrentAttackeDamageAct(attackerInfo)` -- 获取当前打击的损伤反馈类型(可能恒定返回-1)
+- `sq_GetCurrentAttackInfo(obj)` -- 获取当前攻击数据(即Atk文件数据)
+- `sq_GetCurrentFrameIndex(obj, pAni)` -- 获取当前动画帧索引
+- `sq_GetCurrentModuleType()` -- 获取当前模式类型 MODULE_TYPE_SELECT_DUNGEON <- 2 副本选择界面 MODULE_TYPE_MAIN_GAME <- 3 副本
+- `sq_GetCurrentTime(ani)` -- 获取当前时间
+- `sq_GetCustomAttackInfo(obj, EtcAttackNum)` -- 获取自定义攻击数据(即Atk文件数据)
+- `sq_GetCustomIntDataSize(Skill_obj, obj)` -- 获取技能的自定义静态数据总数
+- `sq_GetDelaySum(currentAni, bool)` -- 获取动画的delay总和
+- `sq_GetDirection(obj)` -- 获取当前对象方向
+- `sq_GetDistance(srcX, srcY, dstX, dstY, bool)` -- 获取两点之间的距离
+- `sq_GetDistanceObject(obj, target, bool)` -- 获取主对象与目标对象的直线距离(这个函数是基于Y轴为X轴的0.287倍进行计算的)
+- `sq_GetDistancePos(startPos, direction, targetPos)` -- 获取两点之间的距离
+- `sq_GetDownState(obj)` -- 获取浮空状态编号
+- `sq_GetDuegonIndex(dungeon)` -- 获取副本编号
+- `sq_GetDungeonByStage(stage)`
+- `sq_GetGlobalChatControl()` -- 获取聊天系统的控制
+- `sq_GetGlobalIntVector()` -- 获取全局整数向量
+- `sq_GetGlobalMainControl(num)` -- 获取全局主系统的控制
+- `sq_GetGlobaludpModuleStage()` -- 获取全局平台对象
+- `sq_GetGrade(damager)` -- 获取目标阶级,这里的阶级指的是对方是否为小怪/精英/将领/领主 怪物对象的情况下需要转换 local Grade = sq_GetGrade(sq_GetCNRDObjectToActiveObject(damager))
+- `sq_GetGroup(obj)` -- 获取对象组 OBJECTTYPE_ACTIVE <- 17 		  //  活动的对象 OBJECTTYPE_CHARACTER <- 273 		  //  角色或apc OBJECTTYPE_MONSTER <- 529 		  //  怪物
+- `sq_GetGrowAvatarViewControl(obj)` -- 获取转职时装开关
+- `sq_getGrowType(obj)` -- 获取人物的转职职业
+- `sq_GetHeightObject(obj)` -- 获取人物当前的Ani的高度
+- `sq_GetIntData(obj, skill, staticIndex)` -- 获取技能static data数据
+- `sq_getJob(obj)` -- 获取人物职业(鬼剑士，魔法师等等)
+- `sq_GetKeyxEnable(obj, keynum)` -- 检测键值是否打开
+- `sq_GetLevelData(obj, SKILL_ID, LEVEL_ID, skill_level)` -- 获取技能的level data数据
+- `sq_GetMainControl()` -- 获取主控制
+- `sq_GetMap(chr)` -- 获取地图(Po内使用)
+- `sq_GetMapIndex(stage)` -- 获取Map编号
+- `sq_GetMouseXPos()` -- 获取鼠标在屏幕X坐标
+- `sq_GetMouseYPos()` -- 获取鼠标在屏幕Y坐标
+- `sq_GetMoveParent(obj)` -- 获取跟随目标对象
+- `sq_getMyBuffInfoCount()` -- 获取我的buff当前数量
+- `sq_GetMyMasterCharacter()` -- 获取当前客户端玩家
+- `sq_getNewAttackInfoPacket()` -- 获取新的攻击信息数据(它只是一个数据的合集，需要外加许多参数进去)
+- `sq_GetObject(obj, group, uniqueId)` -- 通过分组类型和独特标识获取目标对象
+- `sq_GetObjectByObjectId(obj, ObjectId)` -- 通过对象ID获取到对象
+- `sq_GetObjectHeight(obj)` -- 获取对象高度
+- `sq_GetObjectId(Object)` -- 获取对象该局的随机编号(ID)
+- `sq_GetObjectManagerStage(obj)` -- 获取对象阶段管理器
+- `sq_GetObjectTime(obj)` -- 获取对象存在的时间(不管在副本还是城镇都会计算)
+- `sq_GetObjectWeight(obj)` -- 获取对象的重量
+- `sq_GetOppositeDirection(direction)` -- 获取相反方向
+- `sq_GetParticleInfo(obj, ptlPath)` -- 获取ptl信息
+- `sq_GetPassiveObject(obj, index)` -- 获取被动对象
+- `sq_GetPassiveObjectByState(obj, PassiveIndex, Sub_State)` -- 获取是否为特效对象的子状态
+- `sq_GetPauseType(obj)` -- 获取暂停类型
+- `sq_GetPopupWindowMainCotrol(Num)` -- 获取弹窗类主窗口控制
+- `sq_GetPopupWindows()` -- 获取当前打开窗口的数量
+- `sq_getRandom(Min, Max)` -- 获取随机整数数字
+- `sq_getRandomUnique()`
+- `sq_GetResultState()` -- 获取通关评分状态
+- `sq_GetRewardState()` -- 获取通关奖励的状态
+- `sq_GetScreenXPos(obj)` -- 获取对象的屏幕X坐标
+- `sq_GetScreenYPos(object)` -- 获取对象的屏幕Y坐标
+- `sq_GetShadowTypeByAnimation()` -- 从ani动画获取到阴影类型
+- `sq_GetShootingHorizonAngle(obj, Ypos, Uk, SearchAngleH, MaxDistance)` -- 获取射击地平线角度
+- `sq_GetShootingVerticalAngle(obj, Zpos, Uk, SearchAngleV, MaxDistance)` -- 获取射击垂直线角度
+- `sq_GetShuttleValue(minValue, maxValue, currentTime, term)` -- 获取一个循环往复的值
+- `sq_GetSkill(obj, Skill_Index)` -- 获取到技能
+- `sq_GetSkillLevel(obj, Skill_index)` -- 获取人物技能等级
+- `sq_GetState(obj)` -- 获取当前状态
+- `sq_GetStateCashShop()` -- 获取在商城的状态
+- `sq_GetUISystemChatControl(Num)` -- 获取UI系统聊天的控制
+- `sq_GetUniformVelocity(startInt, finalInt, currentValue, useTime)` -- 获取一个平滑变动的数值，数字会从起始值匀速向目标值靠拢(proc内使用)
+- `sq_GetUniqueId(obj)` -- 获取对象该局游戏内的唯一编号
+- `sq_GetVectorData(datas, index)` -- 获取储存数据组
+- `sq_GetVelocity(obj, Speed)` -- 获取速度
+- `sq_GetWidthObject(obj)` -- 获取目标当前的Ani的宽度
+- `sq_GetXPos(obj)` -- 获取X轴坐标
+- `sq_GetYPos(obj)` -- 获取Y坐标
+- `sq_GetZPos(obj)` -- 获取Z轴坐标
+- `sq_HoldAndDelayDie()`
+- `sq_IntVectorClear(GlobalVector)` -- 清除全局向量,固定格式:sq_GetGlobalIntVector()
+- `sq_IntVectorPush(GlobalVector, Num)` -- 全局int向量写入值
+- `sq_IsAiCharacter(activeObj)` -- 判断是否为APC
+- `sq_IsAncientDungeon(dungeon)` -- 判断是否为远古副本
+- `sq_IsBoss(activeObj)` -- 判断是否为领主
+- `sq_IsClipCursor()` -- 判断鼠标是否被锁定(不会超出游戏界面)
+- `sq_IsDespairTower(dungeon)` -- 判断是否为绝望之塔
+- `sq_IsDimensionDungeon(dungeon)` -- 判断是否为异界副本
+- `sq_IsDownHotKeyCreatorCursor()` -- 判断是否按下热键解除鼠标锁定(缔造者角色下按下Alt可解除鼠标的攻击调用)
+- `sq_IsDownKey(obj, keynum, bool)` -- 判断按键是否按下(按住没松开会持续运行)
+- `sq_IsDraggablePopupWindow(Num)` -- 判断是否可以拖动的窗口
+- `sq_IsEnd(ani)` -- 判断动画是否结束
+- `sq_IsEnterCommand(obj, keynum)` -- 判断是否按下了指定按键
+- `sq_IsESCClosableWindow(Num = null)` -- 判断是否可以用ESC关闭窗口
+- `sq_IsExistObject(obj, Enemyobj)` -- 判断对象是否为一个实际的活物
+- `sq_IsFixture(obj)` -- 判断对象是否为组合体
+- `sq_IsGrabable()` -- 判断对象是否可抓取
+- `sq_IsHellMonster(activeObj)` -- 判断是否为深渊领主
+- `sq_IsHoldable(obj, damager)` -- 判断是否可控制
+- `sq_IsIgnoreWindowFocusOnOpen(Num)` -- 判断是否可以忽略交点的窗口
+- `sq_IsInBattle()` -- 判断是否在战斗中
+- `sq_IsInCategory(obj, Category)` -- 判断对象是否属于某种族类型 CATEGORY_TRIBE_HUMAN <- 0 CATEGORY_TRIBE_BEAST <- 1
+- `sq_IsinMapArea(obj, object, StartXpos, EndXpos, UpDownYpos)` -- 检查对象在地图范围
+- `sq_IsInScreenCollisionObject(obj, Bool)` -- 判断对象是否在当前显示的屏幕范围内
+- `sq_IsIntersectRect(MouseXPos, MouseYPos, XOffSet, YOffSet, XPos, YPos, Width, Height)` -- 判断鼠标位置是否在矩形范围内
+- `sq_IsItemRecover(itemIndex)` -- 判断指定编号物品是否为回复HP类道具
+- `sq_IsKeyDown(index, subKeyType)` -- 判断按键是否按下
+- `sq_IsKeyUp(index, subKeyType)` -- 判断按键是否松开(从按下的状态松开)
+- `sq_IsMousePtInWindowRect()` -- 判断鼠标是否在游戏窗口
+- `sq_IsMovablePosCollisionObject(collisionObject, posX, posY)` -- 判断碰撞对象在可移动位置
+- `sq_IsMyCharacter(obj)` -- 判断是否为我的角色
+- `sq_IsMyControlObject(obj)` -- 判断是否是我控制的对象
+- `sq_IsNamed(activeObj)` -- 判断是否为将领(绿名怪)
+- `sq_IsOpenCreatorControlPopupWindows(Num)` -- 判断缔造者是否打开了不可忽略的窗口
+- `sq_IsPauseTypeWorld(obj)` -- 判断暂停世界类型
+- `sq_IsPopupWindowOpened(Num)` -- 判断是否打开了指定窗口
+- `sq_isPVPMode()` -- 判断是否在pvp模式
+- `sq_IsRidingObject(obj)` -- 判断是否为驾驶对象
+- `sq_IsSameAni(A_Ani, B_Ani)` -- 判断是否为相同的Ani
+- `sq_IsSetActiveStatus(obj, ActiveStatus, Rate)` -- 设置异常状态调整
+- `sq_IsTowerDungeon()` -- 判断是否在塔类地下城副本
+- `sq_IsValidActiveStatus(obj, ActiveStatus)` -- 判断对象是否处于某异常状态中
+- `sq_IsVectorEmpty()`
+- `sq_IsVisibleCursor()` -- 判断是否显示鼠标
+- `sq_MoveToAppendageForce(TargetObject, obj, ObjectpPos, XDis, YDis, ZDis, MoveTime, Bool, Apd)` -- 将对象匀速移动到相对的距离
+- `sq_MoveToNearMovablePos(obj, uX, uY, uZ, iX, iY, iZ, Range, Uk1, Uk2)` -- 移动到可移动坐标位置(解决人物在地图边缘无法移动情况)
+- `sq_moveWithParent(obj, pooledObj)` -- 子对象跟随父对象
+- `sq_ObjectToSQRCharacter(obj)` -- 将基础对象转换为人物对象
+- `sq_OpenPopupWindow(Num, Uk1, Uk2, Uk3)` -- 打开弹出窗口
+- `sq_PostDelayedMessage(obj, SendType, switch, Uk, Time)` -- 发送一个具有时间持续的特殊效果(无敌、霸体等)
+- `sq_ReleaseActiveStatus(obj, ActiveStatue)` -- 解除一个异常状态
+- `sq_RemoveChangeStatus(obj, ApId)` -- 移除简易属性变化
+- `sq_RemoveParticle(AniRoute, obj)` -- 移除粒子效果(该函数存在问题，会将同一个顶级父类创建的所有粒子效果一并移除)
+- `sq_requestBuySkill(SkillIndex, UpOrDown, Num)` -- 请求购买技能
+- `sq_Rewind(ani)` -- 重播动画
+- `sq_RGB(red, green, blue)` -- 设置一个不含透明度的颜色对象集合
+- `sq_RGBA(r, g, b, a)` -- 设置一个含透明度的颜色对象集合
+- `sq_RunScript(script)` -- 编译并运行脚本
+- `sq_SendChangeSkillEffectPacket(obj, Skill_index)` -- 发送改变技能效果
+- `sq_SendCreatePassiveObjectPacket(obj, index, level, x, y, z, direction)` -- 创建一个passiveObject(特效)对象
+- `sq_SendCreatePassiveObjectPacketFromPassivePos(obj, index, Level, X, Y, Z)` -- 创建一个特效(坐标不以人物坐标而偏移*po专用)
+- `sq_SendCreatePassiveObjectPacketPos(obj, index, Level, X, Y, Z)` -- 创建一个特效(坐标不以人物坐标而偏移)
+- `sq_SendDestroyPacketPassiveObject(obj)` -- 在自身po内摧毁被动对象
+- `sq_SendHitObjectPacket(obj, Enemy, Hit_Xpos, Hit_Ypos, Hit_Zpos)` -- 发送一次攻击命中给目标
+- `sq_SendHitObjectPacketByAttackInfo(obj, damager, NewAttackInfo)` -- 发送一个带有攻击信息的附加伤害(白字)
+- `sq_SendHitObjectPacketWithNoStuck(obj, Enemy, Hit_Xpos, Hit_Ypos, Hit_Zpos)` -- 向目标发送一次不会Miss的攻击
+- `sq_SendMessage(obj, SendType, int1, int2)` -- 发送一个特殊效果消息(无敌、霸体等)，配合sq_PostDelayedMessage来使用，用来消除其生效的效果
+- `sq_sendSetActiveStatusPacket(damager, ParentObj, ActiveStatus, Rate, Level, Bool, Time)` -- 发送异常状态
+- `sq_SetAddWeaponDamage(AttackInfo, Bool)` -- 设置武器伤害加成
+- `sq_SetAllCommandEnable(obj, Bool)` -- 设置所有键值启用
+- `sq_SetAnimationCurrentTimeByFrame(animation, AniIndex, Bool)` -- 设置当前ani跳转到指定帧号
+- `sq_SetAnimationFrameIndex(animation, AniIndex)` -- 设置当前动画帧索引
+- `sq_SetAttackBoundingBoxSizeRate(CurrentAni, X_Rate, Y_Rate, Z_Rate)` -- 设置攻击框的大小 非po编号的对象不能用这个函数，会导致攻击框出现随机错误，请使用setAttackBoundingBoxSizeRate
+- `sq_SetAttackInfoForceHitStunTime(attackerInfo, StunTime)` -- 设置攻击数据击打目标的强制僵直时间
+- `sq_SetAttackInfoHitDelayRateDamager(attackerInfo, Rate)` -- 设置打击敌人僵直时间比率
+- `sq_setAttackInfoType()` -- 设置攻击类型
+- `sq_SetBodyEffect(Target_obj, Master_obj, Bool, RGB, StartTime, LoopTime, EndTime, Alpha)` -- 设置一个皮肤效果
+- `sq_SetChangeStatusIntoAttackInfo(attackInfo, UK1, index, Rate, Level, Time)` -- 设置异常状态 ACTIVESTATUS_SLOW <- 0 減速** ACTIVESTATUS_STONE <- 7 石化** ACTIVESTATUS_SLEEP <- 8 睡眠** ACTIVESTATUS_CURSE <- 4 詛咒** ACTIVESTATUS_WEAPON_BREAK <- 10 破武器** ACTIVESTATUS_HASTE <- 12 加速 ACTIVESTATUS_BLESS <- 13 祝福 ACTIVESTATUS_ELEMENT <- 14 元素 ACTIVESTATUS_FREEZE <- 1 冰凍** ACTIVESTATUS_POISON <- 2 中毒** ACTIVESTATUS_STUN <- 3 眩暈 ** ACTIVESTATUS_BLIND <- 5 失明** ACTIVESTATUS_LIGHTNING <- 6 感電** ACTIVESTATUS_BURN <- 9 灼傷** ACTIVESTATUS_BLEEDING <- 11 出血 ** ACTIVESTATUS_CONFUSE <- 15 混亂** ACTIVESTATUS_HOLD <- 16 禁錮** ACTIVESTATUS_ARMOR_BREAK <- 17 破甲** ACTIVESTATUS_MAX <- 18
+- `sq_SetClipCursor(Bool)` -- 设置鼠标锁定(不会超出游戏界面)
+- `sq_SetCurrentAttackBonusRate(attackInfo, attackRate)` -- 设置当前百分比攻击力 比如你基础精通 是141      加成率 10%=24%提升   20%=48%提升      25%=60%提升   就是 201
+- `sq_SetCurrentAttackeDamageAct(AttackInfo, DamageAct)` -- 设置当前攻击敌人受击反馈动作 0/受击无反馈 1/僵直 2/倒下 3/除人形护甲外僵直
+- `sq_SetCurrentAttackeHitStunTime(AttackInfo, StunTime)` -- 设置当前攻击击中后敌人强制僵直时间
+- `sq_SetCurrentAttackInfo(obj, attackInfo)` -- 设置当前攻击数据
+- `sq_SetCurrentAttackInfoFromCustomIndex(obj, CustomIndex)` -- 从自定义索引处设置攻击数据(即Atk文件数据)
+- `sq_SetCurrentAttacknBackForce(AttackInfo, BackForce)` -- 设置当前攻击的击退力
+- `sq_SetCurrentAttacknUpForce(AttackInfo, UpForce)` -- 设置当前攻击的浮空力
+- `sq_SetCurrentAttackPower(obj, Power)` -- 设置当前独立攻击力
+- `sq_setCurrentAxisPos(obj, Xyz, Pos)` -- 设置当前坐标轴的位置
+- `sq_SetCurrentPos(obj, x, y, z)` -- 设置当前位置
+- `sq_SetCustomDamageType(obj, Bool, DamageType)` -- 设置自定义伤害类型
+- `sq_SetEnableControl()`
+- `sq_SetEnumDrawLayer(obj, DrawLayer)` -- 设置绘制图层类型 如想变更已创建好的实例对象的图层，请使用sq_ChangeDrawLayer
+- `sq_SetExSkillSlotVisible(Bool)` -- 设置Ex技能槽的可见
+- `sq_SetFrameDelayTime(animation, FrameIndex, DelayTime)` -- 设置某一帧的延迟时间
+- `sq_SetfRotateAngle(Animation, Radian)` -- 设置旋转角度
+- `sq_setFullScreenEffect(obj, AniRoute)` -- 设置全屏-屏幕动画效果
+- `sq_SetGlobalChattingVisible()`
+- `sq_SetGrabable(obj, Bool)` -- 设置是否可以被抓取
+- `sq_SetKeyxEnable(obj, keynum, Bool)` -- 设置键值启用
+- `sq_SetMyShake(obj, ShakeRate, ShakeTime)` -- 设置一个只有自己能看到的震动
+- `sq_SetObjectBounding(obj, power)` -- 设置对象弹起 给一个对象设置一个力度让他弹起
+- `sq_SetParameterOcularSpectrum(spectrumAppendage, Time, Frequency, Bool, Rgba1, Rgba2, Uk1, Uk2, Uk3)` -- 设置附属残影
+- `sq_SetShake(obj, Power, Time)` -- 设置全局震动
+- `sq_SetSkillSlotEnable(Num, Bool)` -- 设置基础技能槽的开关
+- `sq_SetSkillSlotPos(Num, SkLIcon_X, SkLIcon_Y)` -- 设置基础技能槽的坐标
+- `sq_SetSkillSlotVisible(Num, Bool)` -- 设置基础技能槽的可见
+- `sq_SetSpeedToMoveParticle(obj, MoveType, Speed)` -- 设置粒子特效的移动速度
+- `sq_SetStartCoolTime(sqrChr, Uk, pIntVec)` -- 设置技能开始冷却
+- `sq_SetTargetObjectAICharacter()`
+- `sq_SetVelocity(obj, Dis, Speed)` -- 设置速度
+- `sq_SetVisibleCursor(Bool)` -- 设置是否显示鼠标
+- `sq_SetZVelocity(obj, Speed, Acceleration)` -- 设置Z轴速度
+- `sq_SetZVelocityByHeight(obj, Speed, Acceleration)` -- 根据目标高度设置Z轴速度
+- `sq_SimpleMoveToNearMovablePos(obj, Range)` -- 移动到最近可以移动的位置
+- `sq_Sin(angle)` -- 从角度值获取正弦的弧度(传入的数据要提前转化为弧度)
+- `sq_SinTable(angle)` -- 从角度值获取正弦
+- `sq_StartDrawCastGauge(obj, Time, Bool)` -- 开始绘制技能的施放读条
+- `sq_ToDegree(radian)` -- 将弧度转换为角度
+- `sq_ToRadian(angle)` -- 将角度转换为弧度
+
+## IRDSQRCharacter（211 条）
+
+- `addCustomAnimation(AniOBJ)` -- 添加自定义Ani
+- `addHitObject(damager)` -- 设置完成击打
+- `addRapidInput()` -- 每次记录按下键时 就增加一次连续输入
+- `addSetStatePacket(subState, data, state, isSend, name)` -- 添加状态包
+- `applyBasicAttackUp(attackInfo, state)` -- 应用基础精通 攻击提升
+- `endSkillCoolTime(skillIndex)` -- 结束技能的冷却
+- `flushSetStatePacket()` -- 刷新设置状态数据包
+- `getAttackIndex()` -- 获取当前攻击的索引
+- `getBuffSkillIndex()` -- 获取当前buff技能id，与obj.getCurrentSkillIndex() 用法相同
+- `getCollisionObjectIndex()` -- 从对象管理器获取对象ID
+- `getCommandChecker()` -- 好像是关于角色ai一类
+- `getCurrentAnimation()` -- 获取当前Ani对象
+- `getCurrentSkillIndex()` -- 获取对象当前使用的技能id
+- `getCustomAni(EtcIndex)` -- 获取自定义Ani对象
+- `getCustomAnimation(etcIndex)` -- 获取自定义Ani对象
+- `getCustomRotateAngle()` -- 获取当前自定义的角度值
+- `getDefaultAnimation()` -- 获取对象的默认动画
+- `getDirection()` -- 获取对象方向
+- `getDownBounceUpFrame()` -- 获取倒下地面弹起的帧
+- `getDownDownFrame()` -- 获取倒下下落中的帧
+- `getDownLieFrame()` -- 获取倒下躺地面的帧
+- `getDownState()` -- 获取倒下状态
+- `getDownUpFrame()` -- 获取倒下上升中的帧
+- `getDustParticleType(ParticleType)` -- 获取灰尘粒子的类型
+- `getHp()` -- 获取当前hp
+- `getHpMax()` -- 获取当前角色的最大生命值
+- `getJumpDownStartFrame()` -- 获取跳跃开始下坠的帧
+- `getJumpLandStartFrame()` -- 获取跳跃落到土地的帧
+- `getJumpUpStartFrame()` -- 获取跳起来时那一帧
+- `getMp()` -- 获取当前MP值
+- `getMpMax()` -- 获取对象最大MP值
+- `getMyPassiveObject(poId, arrayId)` -- 获取我创造的特效对象
+- `getMyPassiveObjectCount(Po_index)` -- 获取我创造的特效对象的数量
+- `getObjectHeight()` -- 获取对象高度
+- `getObjectManager()` -- 获取对象管理器
+- `getObjectTimer()` -- 获取对象的存在时间
+- `getOverItemObject()` -- 获取鼠标点击的道具
+- `getRapidInputFrequency()` -- 获取连续的按键信息
+- `getSendState()` -- 获取发送的状态
+- `getSkillManager()` -- 获取技能管理器
+- `getSkillMpRate()` -- 获取技能MP消耗比率
+- `getSkillSubState()` -- 获取技能子状态
+- `GetSquirrelAppendage(path)` -- 获取ap附属物
+- `getState()` -- 获取主状态值
+- `getStateTimer()` -- 获取当前状态的已持续时间(分子状态执行)
+- `getTeam()` -- 获取对象阵营
+- `getWeaponSubType()` -- 获取对象的武器类型
+- `getXDistance(Damager)` -- 获取对象与我的X轴距离
+- `getYDistance(Damager)` -- 获取对象与我的Y轴距离
+- `getZPos()` -- 获取Z轴位置
+- `isApplyCustomRotate()` -- 判断是否应用了自定义角度
+- `isBoss()` -- 判断是否为BOSS
+- `isCarryWeapon()` -- 判断是否佩带武器(复仇者用)
+- `isChampion()` -- 判断是否为精英怪
+- `isCommonChampion()` -- 判断是否为普通精英
+- `isCurrentAnimationIndex(Ani_Index)` -- 判断当前Ani指向值是否为我输入的值
+- `isCurrentCutomAniIndex(Custom_Ani)` -- 判断当前自定义ani的值是否是填入指向的值
+- `isDead()` -- 判断是否为死亡状态
+- `isDownSkillLastKey()` -- 获取当前技能键是否被按住(不松手)
+- `isEnemy()` -- 判断是否为敌人
+- `isExistTimeEvent(TimeEventIndex)` -- 判断该时间事件是否还存在
+- `isGhostMode()` -- 判断是否为幽灵模式
+- `isInActiveSkillBlockedMap()` -- 判断是否处于技能不可使用的map房间中
+- `isInBattle()` -- 判断是否在战斗中
+- `isInDamagableState(object, obj)` -- 从对象管理器判断目标是否为可以被伤害状态
+- `isMeleeAttack()` -- 判断攻击是否为近距离攻击对象
+- `isMessage()` -- 判断是否可发送窗口提示消息，搭配exe内已经设置好的消息使用。
+- `isMissileObject()` -- 判断攻击是否为飞行物对象
+- `isMovablePos(Xpos, Ypos)` -- 判断坐标是否为可移动的位置
+- `isMyControlObject()` -- 是我控制的对象
+- `isObjectType(object, ObjectType)` -- 判断目标是否为指定类型
+- `isOverPos(Xpos, Ypos)` -- 判断在某个坐标之上
+- `isOverSkillLevel(skillIndex, level)` -- 判断某技能是否在多少级以上
+- `isSkillClassType(skillIndex, growType)` -- 判断技能是否是某系别
+- `isStay()` -- 是否站立不动
+- `isSuperChampion()` -- 判断是否为超级精英
+- `playSound(xmlTag, value, int1, delay, int2)` -- 播放声音
+- `procGetItem()` -- 处理获取物品
+- `pushScriptFiles(path)` -- 推送脚本文件
+- `pushState(job, filePath, sklName, state, skillIndex)` -- 推送一个状态到角色，改变或新增其行为
+- `removeAllTimeEvent()` -- 移除所有时间事件
+- `resetHitObjectList()` -- 重置攻击框(常用来实现多段伤害)
+- `sendDestroyPacket(Bool)` -- 发送摧毁数据包(请不要对活动对象使用，会导致系统无法检测到击杀继而无法过图)
+- `sendSetMpPacket(mp, isRecovery, parentObj)` -- 发送设置MP的包
+- `sendStateOnlyPacket(state)` -- 发送状态包
+- `sendStatePacket(state, value)` -- 发送状态并且传递过去了一个值
+- `setAttackXAccel(speedValue)` -- 设置攻击时X轴速度滑动加速度(不按方向键的)
+- `setAttackXAccelFast(speed)` -- 设置攻击时X轴速度滑动速度率(按方向键的)
+- `setAttackXVelocity(speed)` -- 设置攻击时X轴速度滑动速度(不按方向键的)
+- `setAttackXVelocityFast(speed)` -- 设置攻击时X轴速度滑动速度(按方向键的)
+- `setAxisMoveDirection(axis, direction, bool1, bool2)` -- 设置方向轴移动
+- `setCarryWeapon()` -- 设置佩带武器(复仇者用)
+- `setCurrentAnimation(animation)` -- 设置对象动画
+- `setCurrentDirection(direction)` -- 设置对象的方向
+- `setCurrentPos(x, y, z)` -- 设置当前位置
+- `setCustomOutline(Bool1, color, Bool2, Stroke)` -- 设置自定义描边
+- `setCustomRotate(bool1, angle)` -- 设置对象进行旋转角度
+- `setDirection(direction)` -- 设置对象的方向
+- `setEnableChangeState(Bool)` -- 设置改变状态开启或关闭(锁定状态)
+- `setHp(hp, attacker, bool1)` -- 设置对象的HP
+- `setMapFollowParent(obj)` -- 设置对象跟随过图
+- `setMapFollowType(switching)` -- 设置过图跟随类型
+- `setObjectHeight(height)` -- 设置对象高度
+- `setObjectVisiblity(visible)` -- 设置对象可见性
+- `setSkillCommandEnable(skillIndex, isEnabled)` -- 设置技能可用，仅仅是亮技能
+- `setSkillMpRate(skillIndex, newMpRate)` -- 设置技能MP消耗
+- `setSkillSubState(substate)` -- 设置技能的子状态
+- `setTeam(team)` -- 设置队伍(只对玩家角色有效)
+- `setThrowObjectAnimationIndex(index)` -- 设置投掷物体的动画索引
+- `setThrowObjectFrameIndex(index)` -- 设置抛出对象帧数索引
+- `setThrowObjectXDistance(index)` -- 设置抛出对象X方向索引(X方向是左右两边抛出)
+- `setThrowObjectZDistance(index)` -- 设置抛出对象Z方向索引(Z方向应该是跳起的时候抛出)
+- `setTimeEvent(TimeIndex, TimeInterval, TimeCount, Bool)` -- 设置一个时间事件
+- `sq_AddAttackCancelStartFrame(FrameIndex)` -- 设置普攻取消帧
+- `sq_AddPassiveSkillAttackBonusRate(Skill_Index, Skill_Num)` -- 添加百分比伤害加成
+- `sq_AddSetStatePacket(stateId, priority, hasSubState)` -- 添加状态包
+- `sq_AddSkillLoad(skillIndex, imgPath, value, chargeTime)` -- 添加一个技能装载图标
+- `sq_AddStateLayerAnimation(LayerIndex, Animation, unknown1, unknown2)` -- 增加状态层动画
+- `sq_ClearKeyFrameFlag(pAni)` -- 清除ani的flag
+- `sq_CreateCNRDAnimation(path)` -- 创建动画
+- `sq_CreateParticleObject()`
+- `sq_findNearLinearMovableXPos(X1, Y1, X2, Y2, Range)` -- 找到附近可移动的位置(X轴)
+- `sq_findNearLinearMovableYPos(startX, startY, endX, endY, offset)` -- 寻找一个可以移动的y坐标
+- `sq_GetAimPosX()`
+- `sq_GetAttackAni(index)` -- 获取普攻动画
+- `sq_GetAttackCancelStartFrameSize()` -- 获取攻击取消开始帧数量
+- `sq_GetBuffAni()` -- 获取施放Buff动画
+- `sq_GetCurrentAni()` -- 获取当前动画
+- `sq_GetCustomAni(etcIndex)` -- 获取自定义Ani对象
+- `sq_GetDamageAni()` -- 获取受击动画
+- `sq_GetDashAni()` -- 获取前冲动画
+- `sq_GetDashAttackAni()` -- 获取前冲攻击动画
+- `sq_GetDefaultAttackInfo()` -- 获取默认攻击信息
+- `sq_GetDownAni()` -- 获取倒地动画
+- `sq_GetGetItemAni()` -- 获取拾取物品动画
+- `sq_GetJumpAni()` -- 获取跳跃动画
+- `sq_GetJumpAttackAni()` -- 获取跳跃攻击动画
+- `sq_GetJumpDownStartFrame()` -- 获取跳跃下落开始帧
+- `sq_GetJumpLandStartFrame()` -- 获取起跳时的帧序号
+- `sq_GetMoveAni()` -- 获取移动动画
+- `sq_GetObjectDirection()` -- 获取对象方向
+- `sq_GetOverturnAni()` -- 获取转身动画
+- `sq_GetPassiveAttackRate(num, state, ratio)` -- 获取被动攻击百分比率
+- `sq_GetPowerWithPassive(SkillIndex, State, Index, Dilution, Ratio)` -- 获取固伤类的伤害数据
+- `sq_GetRestAni()` -- 获取休息动画
+- `sq_GetSendState()` -- 获取发送的状态
+- `sq_GetSitAni()` -- 获取坐下动画
+- `sq_GetSkillAttackBonusRate()` -- 获取技能攻击百分比率
+- `sq_GetSkillLoad(skillIndex)` -- 获取技能负载
+- `sq_GetSkillPower(skillIndex, sklDataIndex)` -- 获取技能经过面板加成后的固伤值
+- `sq_GetSkillSubState()` -- 获取技能的子状态
+- `sq_GetStateTimer()` -- 获取当前状态的已持续时间(分子状态执行)
+- `sq_GetStayAni()` -- 获取待机动画
+- `sq_GetTeam()` -- 获取对象的阵营
+- `sq_GetThrowChargeAni()` -- 获取投掷准备动画
+- `sq_GetThrowShootAni()` -- 获取投掷掷出动画
+- `sq_IntVectClear()` -- 清除该对象的数组，清除完后 可以重新压入 数据 sq_IntVectPush(5) 提取数据只能从 onSetState_ 回调函数中的 datas中提取 sq_GetVectorData(datas, 0)  可以获得之前压入的5
+- `sq_IntVectPush(datas, value)` -- 推送一个整数到存储数据组，可以简单理解成一个 数组  但是这个数组只能 在onSetState_下调用 用于在不同生命周期函数中 来回访问
+- `sq_IsCommandEnable()` -- 判断是否允许按下按键
+- `sq_IsCurrentAnimationIndex()` -- 判断当前动画索引是否匹配
+- `sq_IsEnableBackStepState()` -- 判断是否允许后跳
+- `sq_IsEnterSkill(index)` -- 判断技能施放后，是否又按下了技能
+- `sq_IsEnterSkillLastKeyUnits(skillIndex)` -- 设置技能按住可以蓄力
+- `sq_IsinEnoughMp(skillIndex)` -- 判断MP是否足够施放指定技能
+- `sq_IsKeyFrameFlag(animation, index)` -- ani是否触发了flag
+- `sq_IsUseSkill(index)` -- 尝试使用技能
+- `sq_JumpUpStartFrame(FrameIndex)` -- 设置跳跃起跳帧
+- `sq_LoadSkillEffectAni(skillIndex, path)` -- 加载技能特效动画
+- `sq_PlaySound(xmlTag)` -- 播放声音
+- `sq_RemovePassiveSkillAttackBonusRate(Skill_Index)` -- 移除百分比伤害加成
+- `sq_RemoveSkillLoad(skillIndex)` -- 删除技能负载
+- `sq_RemoveSuperArmor()` -- 移除霸体
+- `sq_SendSetHpPacket(hp, bool, obj)` -- 发送HP设置包
+- `sq_SendSetMpPacket(mp, isRecovery, parentObj)` -- 发送设置MP的包
+- `sq_SetAnimationSpeedRate(ani, speedRate)` -- 设置动画播放速度比率
+- `sq_SetCameraScrollPosition(Xpos, Ypos, Uk)` -- 设置镜头移动
+- `sq_SetCurrentAnimation(animationIndex)` -- 设置当前动画
+- `sq_setCustomHitEffectFileName(AniPath)` -- 设置自定义的被击动画效果
+- `sq_SetDownBounceDownFrame(FrameIndex)` -- 设置倒下反弹倒下帧
+- `sq_SetDownBounceUpFrame(FrameIndex)` -- 设置倒下反弹向上帧
+- `sq_SetDownDownFrame(FrameIndex)` -- 设置倒下躺地上帧
+- `sq_SetDownLieFrame()` -- 设置倒下躺地帧
+- `sq_SetDownUpFrame(FrameIndex)` -- 设置倒下浮空帧
+- `sq_SetfindNearMovablePos(x, y, xRange, yRange, offset)` -- 角色设置寻找到的新的可以移动的位置(防止卡墙)
+- `sq_SetMoveDirection(direction, startSpeed, endSpeed, bool1, friction, bool2)` -- 设置移动方向
+- `sq_SetSoundTagBackStepStart(soundTag)` -- 设置角色后跳时发出的声音
+- `sq_SetSoundTagCoolTime(soundTag)` -- 设置技能冷却中时按下按键角色发出的声音
+- `sq_SetSoundTagCreatureCommand(soundTag)` -- 设置宠物指令时角色发出的声音
+- `sq_SetSoundTagLackMp(soundTag)` -- 设置MP不足持续按键时角色发出的声音
+- `sq_SetSoundTagThrowItem(soundTag)` -- 设置角色投掷物品时发出的声音
+- `sq_SetSpeedRate(speedRate)` -- 设置速度倍率
+- `sq_SetStaticMoveInfo(moveDirection, chrDirection)` -- 设置单纯按方向移动(需要配合sq_SetStaticMoveInfo函数一起使用)
+- `sq_SetStaticSpeedInfo(speedType, basicValue, speedRate)` -- 设置动作速度比率
+- `sq_SetSuperArmor(superArmor)` -- 设置霸体
+- `sq_SetSuperArmorUntilTime(time)` -- 设置霸体持续时间
+- `sq_SetXScroll(Xpos, Time)` -- 设置视角移动
+- `sq_SetXScrollStart(Xpos, Time)` -- 设置视角移动开始
+- `sq_SetXScrollStop(Xpos, Time)` -- 设置视角移动停止
+- `sq_StartWrite()` -- 开始往po文件的receiveData里面写入数据
+- `sq_StopMove()` -- 停止移动
+- `sq_WriteBool(bool1)` -- 往po文件的receiveData里面写入布尔类型数据
+- `sq_WriteByte(byte)` -- 往po文件的receiveData里面写入一个字节数，范围0~255
+- `sq_WriteDword(Dword)` -- 往po文件的receiveData里面写入四个字节数，范围0~2^32-1
+- `sq_WriteFloat(float)` -- 往po文件的receiveData里面写入浮点类型数据
+- `sq_WriteWord(word)` -- 写入两个字节数(范围0~2^16-1)
+- `sq_ZStop()` -- 固定目标Z轴高度
+- `startCantUseSkillWarning()` -- 发送冷却未完毕的公告消息
+- `startRapidInput()` -- 开始快速输入
+- `startSkillCoolTime(skillIndex, skillLevel, unknown)` -- 设置技能开始冷却
+- `stopSound(SoundIndex)` -- 停止声音播放
+- `stopTimeEvent(TimeEventIndex)` -- 停止时间事件
+
+## CNSquirrelAppendage（37 条）
+
+- `getAppendageInfo()` -- 获取AP的信息 用于设置持续时间 和查询持续时间
+- `getParent()` -- 获取父级对象
+- `getSource()` -- 获取ap的源对象
+- `getTimer()` -- 获取AP的计时器
+- `getVar(name)` -- 获取矢量
+- `isEnd()` -- 判断是否结束
+- `isValid()` -- 判断有效性
+- `setBuffIconImage(ImgNum)` -- 设置buff图标图片
+- `setEnableIsBuff(enable)` -- 设置打开buff图标
+- `setState(index, vector)` -- 设置apd状态
+- `setValid(enable)` -- 设置有效性
+- `sq_AddAuraMaster(name, sourceObj, targetObj, duration, param1, param2, param3)` -- 添加光环主人
+- `sq_AddChangeStatusAppendageID(sourceObj, targetObj, Time, ChangeStatus, Bool, Value, Apid)` -- 添加更改状态的附属ID(常用于buff增益效果)
+- `sq_AddCNChangeHp(name, sourceObj, targetObj, type, hp, hpTime)` -- 添加一个更改Hp的apd
+- `sq_AddEffectBack(Anipath)` -- 添加动画效果——图层在人物后
+- `sq_AddEffectFront(Anipath)` -- 添加动画效果——图层在人物前
+- `sq_AddFunctionName(name, funcName)` -- 添加函数声明(ap中使用)
+- `sq_AddHpMaxUp(Name, sourceObj, targetObj, param, param1, param2)` -- 添加最大生命值提升的apd
+- `sq_AddOcularSpectrum(Name, sourceObj, targetObj, value)` -- 添加视觉残影效果
+- `sq_AppendAppendage(Parent, Source, Skill_index, Bool1, Path, Bool2)` -- 添加apd附属物
+- `sq_AppendAppendageID(appendage, obj, source, APID)` -- 添加Apd编号(使其与其他apd不冲突)
+- `sq_DeleteAppendages()` -- 删除Apd附属物
+- `sq_DeleteEffectBack()` -- 删除动画效果——图层在人物前
+- `sq_DeleteEffectFront()` -- 删除动画效果——图层在人物前
+- `sq_GetAppendage(obj, Path)` -- 获取apd附属物
+- `sq_getAuraMaster(name)` -- 获取光环的主人
+- `sq_GetBackAnimation(Index)` -- 获取apd的后图层光环动画ani
+- `sq_getChangeStatus(Name)` -- 获取附属物更改的状态
+- `sq_GetCNChangeHp(Name)` -- 获取一个更改Hp的apd
+- `sq_GetFrontAnimation(Index)` -- 获取apd的前图层光环动画ani
+- `sq_getHpMaxUp(name)` -- 得到一个设置当前最大Hp的apd
+- `sq_GetOcularSpectrum(Name)` -- 获取视觉残影效果
+- `sq_GetSourceChrTarget()` -- 获取apd的来源角色目标
+- `sq_IsAppendAppendage(obj, Path)` -- 判断对象是否有该路径的apd附属物
+- `sq_RemoveAppendage()` -- 移除对象路径内的apd附属物
+- `sq_SetSkillIndex(Index)` -- 设置技能ID
+- `sq_SetValidTime(Time)` -- 设置附属物的有效时间
+
+## CSQCommonVarlist（36 条）
+
+- `clear_ani_vector()` -- 清空动画储存器
+- `clear_ct_vector()` -- 清空定时器储存器
+- `clear_obj_vector()` -- 清空对象储存器
+- `clear_timer_vector()` -- 清空定时器储存器
+- `clear_vector()` -- 清空普通储存器
+- `get_ani_vector(index)` -- 获取ani储存器中已储存的ani
+- `get_ct_vector(index)` -- 根据下标获取存储器中的timer对象
+- `get_obj_vector(index)` -- 获取对象储存器中指定位置的对象
+- `get_obj_vector_size()` -- 获取对象储存器已存入对象的数量
+- `get_timer_vector(index)` -- 获取时间储存器中已储存的时间信息 obj.getVar("timer").get_timer_vector(index).setParameter(eventTerm, -1); 向时间储存器中写入一个周期触发事件，eventTerm为触发周期 obj.getVar("timer").get_timer_vector(index).resetInstant(0); 时间储存器即时复位，用于储存器刚启动时，目测不能重复使用，否则会导致储存器永久失效 obj.getVar("timer").get_timer_vector(index).reset(0); 时间储存器即时复位，将计时归0
+- `get_vector(index)` -- 获取对象储存器中指定位置的对象
+- `getAnimation(index)` -- 根据下标获取存储器中的动画对象
+- `GetAnimationMap(name, path)` -- 获取动画地图
+- `getAppendage(Num)` -- 获取附属物
+- `getBool(index)` -- 获取储存器指定数据位的布尔值
+- `getFloat(index)` -- 获取储存器指定数据位的浮点数
+- `getInt(index)` -- 获取储存器指定数据位的整数
+- `getObject(Num)` -- 获取对象
+- `GetparticleCreaterMap(name, path, obj)` -- 获取粒子创建器映射
+- `is_obj_vector(obj)` -- 判断储存器内是否有该对象
+- `push_ani_vector(ani)` -- 向ani储存器存入ani，数据会按照传入的先后顺序从0开始排列
+- `push_ct_vector()` -- push一个时钟储存器
+- `push_obj_vector(obj)` -- 向对象储存器存入对象，数据会按照传入的先后顺序从0开始排列
+- `push_timer_vector()` -- push一个时间储存器
+- `push_vector(data)` -- 向储存器发送数据，数据会按照传入的先后顺序从0开始排列
+- `remove_obj_vector(name)` -- 去除指定对象储存器内一个指定的对象
+- `set_ani_vector(index, ani)` -- 修改ani储存器中存入的对象，前提是该数据位中已有储存好的对象
+- `set_obj_vector(index, obj)` -- 设置对象储存器中指定位置的对象
+- `set_vector(index, data)` -- 设置储存器指定数据位的值
+- `setAnimation(Num, Ani)` -- 设置Ani
+- `setAppendage(Num, appendageObj)` -- 设置附属物(将目标储存为附属物对象)
+- `setBool(index, bool)` -- 设置储存器指定数据位的布尔值
+- `setFloat(index, float)` -- 设置储存器指定数据位的浮点数
+- `setInt(index, int)` -- 设置储存器中的整数值
+- `setObject(Num, Actualobject)` -- 设置对象(储存一个对象)
+- `size_vector()` -- 获取储存器已存入数组的数量
+
+## animation（27 条）
+
+- `addLayerAnimation()` -- 添加图层动画
+- `getAnimationOwner()` -- 获取动画的所属者
+- `GetCurrentFrame()` -- 获取当前帧对象
+- `GetCurrentFrameIndex()` -- 获取当前播放的帧索引
+- `getCurrentTime()` -- 获取当前时间(未验证)
+- `getDelayBySpeedRate(index)` -- 获取动画指定帧应用速度变化后的delay(例如攻速)
+- `getDelaySum(param1, endFrame)` -- 获取延迟总和
+- `GetFrameStartTime(frame)` -- 获取某帧的开始时间
+- `getRealImageSize()` -- 获取动画的实际宽高
+- `isLoop()` -- 判断ani是否循环播放
+- `IsPause()` -- 是否暂停
+- `removeLayerAnimation(layer)` -- 移除Ani附属的ALS图层
+- `resizeWithChild(sizeRate)` -- 更改子层的大小
+- `setAttackBoundingBoxSizeRate(sizeRate, bool)` -- 设置攻击框的大小
+- `setAutoLayerWorkAnimationAddSizeRate()` -- 设置自动层级动画比例(慢慢变大)
+- `setCurrentFrameWithChildLayer(frameID)` -- 设置当前帧ID
+- `setCustomClipArea(bool1, int1, int2, int3, int4, bool2)` -- 设置自定义裁剪区域
+- `setEffectLayer(bool1, int, bool2, rgb, alpha, bool3, bool4)` -- 设置效果层
+- `setFrameDelay(delay)` -- 设置帧延迟(未验证)
+- `setImageRate()` -- 设置图片缩放比例
+- `setImageRateFromOriginal(w, h)` -- 设置根据初始图片尺寸设置 图片比例
+- `setImageRateFromOriginalOnlyChild(xRate, yRate)` -- 设置仅子对象ani大小比率
+- `setIsApplyAnotherPlayersEffectAlphaRate()` -- 设置应用其他玩家的技能透明度
+- `setNeverApplyAnotherPlayersEffectAlphaRate()` -- 设置永远不要应用其他玩家的技能透明度
+- `SetPause()` -- 设置动画暂停
+- `setRGBA(r, g, b, a)` -- 设置颜色
+- `setSpeedRate(rate)` -- 设置动画播放速度率，参数值越大越快 越小越慢
+
+## CNAvenger（26 条）
+
+- `getGrabActiveObject()`
+- `getJumpAttackAni()` -- 获取跳跃攻击动画
+- `getSmasherDashTime()`
+- `getSmasherEventTimer()`
+- `getSmasherState()`
+- `setGrabActiveObject()`
+- `sq_ani_clearKeyFrameFlag()`
+- `sq_ani_GetCurrentFrameIndex()`
+- `sq_ani_getCurrentFrameTime()`
+- `sq_ani_GetCurrentTime()`
+- `sq_ani_getDelaySum()`
+- `sq_ani_GetFrameStartTime()`
+- `sq_ani_IsEnd()`
+- `sq_ani_isKeyFrameFlag()`
+- `sq_ani_rewind()`
+- `sq_ani_SetCurrentTimeByFrame()`
+- `sq_ani_setSpeedRate()`
+- `sq_binaryData_startWrite()` -- 开始写入二进制数据
+- `sq_binaryData_writeBool(bool)` -- 写入一个布尔值，范围true~false
+- `sq_binaryData_writeByte(byte)` -- 写入一个字节数，范围0~255
+- `sq_binaryData_writeDword(dword)` -- 写入一个双字（4字节），范围0~4294967295
+- `sq_binaryData_writeFloat(float)` -- 写入一个浮点数，范围-3.40282347E+38~3.40282347E+38
+- `sq_binaryData_writeWord(word)` -- 写入一个字（2字节），范围0~65535
+- `sq_m_getDirection()`
+- `sq_p00_sendCreatePassiveObjectPacket()`
+- `sq_SAFE_DELETE()`
+
+## IControl（24 条）
+
+- `GetXPos()` -- 获取控件的X坐标
+- `GetYPos()` -- 获取控件的Y坐标
+- `IsAutoMouseCheckReset()` -- 是否自动重置鼠标检查
+- `IsClick()` -- 是否被点击
+- `IsDoubleClick()` -- 是否被双击
+- `IsDrag()` -- 是否处于拖拽状态
+- `IsDragable()` -- 是否可拖拽
+- `IsDrop()`
+- `IsEditFocus()` -- 是否编辑框获得焦点
+- `IsExist()` -- 是否存在
+- `IsFocus()` -- 是否获得焦点
+- `IsHighlight()` -- 是否处于高亮状态
+- `IsLBDown()` -- 是否左键按下
+- `IsLBUp()` -- 是否左键抬起
+- `IsOver()` -- 是否处于区域内
+- `IsOverAbsolutely()` -- 是否处于绝对区域内
+- `IsOverOrClick()`
+- `IsParentDrager()`
+- `IsRBDown()` -- 是否处于右键按下状态
+- `IsRBUp()` -- 是否右键抬起
+- `IsRClick()` -- 是否右键点击
+- `IsVisible()` -- 是否可见
+- `IsWindowFocus()` -- 是否窗口焦点
+- `SetVisible(visible)` -- 设置控件是否可见
+
+## CNRDPassiveObject（12 条）
+
+- `getAngle()`
+- `getAngleDistanceXPos()`
+- `getDefaultAttackInfo()`
+- `getMyPassiveObjectRandom()`
+- `getObjectIndex()`
+- `getPassiveObjectIndex()`
+- `getTopCharacter()`
+- `isCurrentAnimationDefault()`
+- `setDrawLayer()`
+- `setEnableAttackBox()`
+- `setEnableDamageBox()`
+- `setMaster()`
+
+## CNRDSkill（12 条）
+
+- `getCoolTime(obj, int)` -- 获取技能实际冷却时间（受装备等加成影响后的时间）
+- `getFeatureSkill(sqrChr, skillID)` -- 获取一个技能对象的TP技能对象
+- `getMySkill()`
+- `getSpendMp(obj, skillLevel)` -- 获取释放技能所需消耗的mp量
+- `isExcutableState()`
+- `isInCoolTime()` -- 判断技能是否在冷却中
+- `isSealActiveFunction()` -- 判断技能是否激活
+- `isSealFunction()` -- 判断技能on/off
+- `resetCurrentCoolTime()` -- 重置技能CD
+- `setCommandEnable(bool)` -- 设置技能是否可用
+- `setLevel()`
+- `setSealActiveFunction(bool)` -- 设置技能on/off
+
+## IMouse（12 条）
+
+- `GetEnable()` -- 获取鼠标是否可用
+- `GetLButton()`
+- `isButtonDownEvent()` -- 判断鼠标是否按下
+- `isButtonUpEvent()` -- 判断鼠标是否抬起
+- `IsWheelDown()` -- 判断鼠标滚轮是否向下
+- `IsWheelUp()` -- 判断鼠标滚轮是否向上
+- `LockMouseClick()` -- 锁定鼠标
+- `ReleaseMouseClick()` -- 解除鼠标锁定
+- `SetMouseTask(action)` -- 设置鼠标光标的样式
+- `SetPosOffset(x, y)` -- 设置鼠标的偏移量
+- `SetXPos(x)` -- 设置鼠标的X坐标
+- `SetYPos(y)` -- 设置鼠标的Y坐标
+
+## CNTimer（9 条）
+
+- `Get()` -- 获取定时器剩余时间
+- `IsEnable()` -- 判断定时器是否启用
+- `IsStart()` -- 判断定时器是否启动
+- `IsSuspend()` -- 判断定时器是否挂起
+- `IsTime()` -- 判断定时器是否到时间
+- `Reset()` -- 重置定时器
+- `SetEnable(enable)` -- 设置定时器是否启用
+- `Start()` -- 启动定时器
+- `Suspend()` -- 挂起定时器
+
+## CNRDObjectManager（7 条）
+
+- `getCollisionObject(Index)` -- 从对象管理器获取碰撞对象
+- `getCollisionObjectNumber()` -- 获取碰撞对象的数量
+- `getFieldXPos(Xpos, DrawLayer)` -- 从对象管理器获取场地的x轴坐标
+- `getFieldYPos(Ypos, Y1, DrawLayer)` -- 从对象管理器获取场地的y轴坐标
+- `getFieldZPos(Zpos, Z1, DrawLayer)` -- 从对象管理器获取场地的z轴坐标
+- `getMeetItemObject(IMouseX, IMouseY)` -- 从对象管理器获取场地的物品对象
+- `isValidGetItemPos()` -- 获取物品对象的坐标是否有效
+
+## BoundingBox（4 条）
+
+- `getCenterXPos()` -- 获取打击时的中心X坐标
+- `getCenterYPos()` -- 获取打击时的中心Y坐标
+- `getCenterZPos()` -- 获取打击时的中心Z坐标
+- `isZero()`
+
+## CNFlashScreen（3 条）
+
+- `fadeOut()` -- 闪屏对象减淡消失
+- `getAngleDistanceYPos()`
+- `getDistance()`
+
+## AttackInfo（3 条）
+
+- `isValidElement()`
+- `setAttackType()`
+- `setElement()`
+
+## IRDAICharacter（2 条）
+
+- `initCommandChecker()`
+- `setCommandChecker()`
+
+## CNRDMap（1 条）
+
+- `recalcAStarAttributesByMovableObject(obj, unkown)`
+
+## CNRDPooledObject（1 条）
+
+- `setObjectVisibility()`

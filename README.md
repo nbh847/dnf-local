@@ -15,6 +15,9 @@ DNF 70 版本 S2A3 单机版的本地研究项目。目标是搞清这套端怎�
 
 - `S2A3单机版/客户端`：DNF.exe、Script.pvf、登录器 `start/QQLogin.exe`、图像与音频资源。
 - `S2A3单机版/服务端`：host.json、启动/停止脚本、.NET 9 组件、SQLite 存档、明文玩法配置。
+- `pvfOne/`：本项目自研的 PVF 工具（GUI + HTTP API + CLI），唯一正式的 PVF 查看/编辑工具。
+- `S2A3单机版/ReleasePvfStudio2`：已废弃的历史工具，其「另存为」会破坏 PVF，禁止再用。
+- `S2A3单机版/经济自循环合集`：第三方 PVF 加强包，与本项目 PVF 不同源，仅供研究，不要整包替换。
 - `docs/research`：运行机制与 PVF 研究笔记。
 
 ## 玩法参数在哪里改
@@ -42,11 +45,15 @@ DNF 70 版本 S2A3 单机版的本地研究项目。目标是搞清这套端怎�
 - [第三方改动清单](docs/research/07-第三方改动清单.md)
 - [掉落物品名称显示排查](docs/research/08-掉落物品名称显示排查.md)
 - [轻量本地架构原理](docs/research/09-轻量本地架构原理.md)
+- [经济自循环合集概率提升改法](docs/research/10-经济自循环合集概率提升改法.md)
+- [Squirrel/NUT API 清单](docs/research/11-Squirrel-API清单.md)（1166 条脚本函数，含签名与中文说明）
+- [pvfStudio2 Web API](docs/research/12-pvfStudio2-Web-API.md)（本地 HTTP 读取/定位 PVF 的接口清单与限制）
 
 ## 可复用脚本
 
 - `scripts/compare_pvf_exports.py`：对比两份 PVF 导出目录，找出新增/删除/改动的文件（判断 PVF 是否同源的唯一可靠方法）。
 - `scripts/npk_inspect.py`：解析 NPK 包，列出内部 IMG 并校验 SHA-256。
+- `scripts/export_nut_api.py`：从 pvfStudio2 的注释库导出 Squirrel/NUT API 清单到 `docs/research/`。
 
 ## 许可
 
