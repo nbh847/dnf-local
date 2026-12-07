@@ -84,7 +84,7 @@ pvfOne.exe diff <pvf> <other.pvf>              # 字节差异摘要
 Python 虚拟环境在项目根 `.venv/`，所有 Python 操作用它：
 
 ```bash
-.venv/Scripts/python.exe -m unittest discover -s pvfOne/tests -v   # 跑测试（34 项）
+.venv/Scripts/python.exe -m unittest discover -s pvfOne/tests -v   # 跑测试（52 项）
 ```
 
 打包：
@@ -105,7 +105,7 @@ cd pvfOne
 - `api.py`：本地 HTTP API
 - `cli.py`：命令行
 - `main.py`：统一入口
-- `tests/`：42 项测试（core / gui / api / cli / main）
+- `tests/`：52 项测试（core / gui / api / cli / main）
 
 ## 约束
 

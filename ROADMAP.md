@@ -4,7 +4,7 @@
 
 ## 当前阶段
 
-PVF 加解密已破解并沉淀，自研 pvfOne 工具完成（GUI + HTTP API + CLI + 42 项测试 + exe），已具备安全定点修改 PVF 的能力。第三方领主粉版同源已证实；概率提升改法已定位，但旧工具整包重打包会破坏 PVF，正改用 pvfOne 定点重做。
+PVF 加解密已破解并沉淀，自研 pvfOne 工具完成（GUI + HTTP API + CLI + 52 项测试 + exe），已具备安全定点修改 PVF 的能力。第三方领主粉版同源已证实；概率提升改法已定位，但旧工具整包重打包会破坏 PVF，正改用 pvfOne 定点重做。
 
 ## 进行中
 
@@ -24,7 +24,7 @@ PVF 加解密已破解并沉淀，自研 pvfOne 工具完成（GUI + HTTP API + 
 
 ## 最近完成
 
-- 2026-12-07 11:30：自研 pvfOne 工具完成并验证。`pvfOne/` 含核心库/GUI/HTTP API/CLI/42 项测试，PyInstaller 打包出 `dist/pvfOne.exe`（11 MB）。端到端验证：GUI 正常显示 224573 个文件、CLI 全部子命令可用、HTTP API 全流程通过、patch-probability 生成 PVF 大小与原文件一致且仅 1742 字节差异。详见 `pvfOne/README.md`。
+- 2026-12-07 11:30：自研 pvfOne 工具完成并验证。`pvfOne/` 含核心库/GUI/HTTP API/CLI/52 项测试，PyInstaller 打包出 `dist/pvfOne.exe`（11 MB）。端到端验证：GUI 正常显示 224573 个文件、CLI 全部子命令可用、HTTP API 全流程通过、patch-probability 生成 PVF 大小与原文件一致且仅 1742 字节差异。详见 `pvfOne/README.md`。
 - 2026-12-07 11:20：破解 PVF 老格式（GUID 头）加解密算法：每 4 字节 XOR CRC32 参数后循环右移 6 位。实测解出 224573 个目录条目与目标文件明文，并验证加解密可逆、定点修改只产生最小差异。结论写入 `docs/research/13-PVF加解密机制.md`。
 - 2026-12-06 19:19：建立 `AGENTS.md`、`README.md`、`ROADMAP.md`、`.gitignore` 与 `docs/research/` 骨架；完成第一轮目录与配置勘察；同步 WorkSpace 级项目登记。
 
