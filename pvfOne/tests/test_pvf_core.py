@@ -82,6 +82,11 @@ class TestPVFFile(unittest.TestCase):
         self.assertIn('[drop prob count]', txt)
         self.assertIn('924300', txt)
 
+    def test_search_content(self):
+        # 搜唯一数字串，应精确命中目标文件
+        res = self.pvf.search_content('924300', prefix='etc/', limit=10)
+        self.assertIn(TARGET, res)
+
     def test_replace_and_save(self):
         p = PVFFile(SAMPLE_PVF)
         p.replace_bytes(TARGET, b'924300', b'500000')

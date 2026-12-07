@@ -138,6 +138,21 @@ class PVFFile:
     def read_text(self, path: str, encoding: str = 'cp949') -> str:
         return self.read_bytes(path).decode(encoding, 'replace')
 
+    def search_content(self, keyword: str, prefix: str = '', limit: int = 100,
+                       encoding: str = 'cp949') -> list[str]:
+        """在文件内容里搜索关键字（pvfUtility 强项）。返回匹配的文件路径。"""
+        kw = keyword.encode('utf-8')  # 数字/ASCII 关键字用字节匹配最快
+        results = []
+        for e in self.entries:
+            if prefix and not e.path.startswith(prefix):
+                continue
+            raw = self.read_bytes(e.path)
+            if kw in raw or keyword.encode(encoding, 'replace') in raw:
+                results.append(e.path)
+                if len(results) >= limit:
+                    break
+        return results
+
     def replace_bytes(self, path: str, old: bytes, new: bytes, expected_count: int = 1) -> int:
         """定点字节替换：要求 old 出现次数精确等于 expected_count，且新旧等长。"""
         if len(old) != len(new):

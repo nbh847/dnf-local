@@ -80,6 +80,15 @@ class Handler(BaseHTTPRequestHandler):
             limit = int(q.get('limit', ['100'])[0])
             return self._send({'files': p.search(kw, limit)})
 
+        if path == '/api/search-content':
+            kw = q.get('keyword', [''])[0]
+            prefix = q.get('prefix', [''])[0]
+            limit = int(q.get('limit', ['100'])[0])
+            try:
+                return self._send({'files': p.search_content(kw, prefix, limit)})
+            except Exception as e:
+                return self._send({'error': str(e)}, 400)
+
         if path == '/api/file':
             target = q.get('path', [''])[0]
             b64 = q.get('base64', ['0'])[0] == '1'

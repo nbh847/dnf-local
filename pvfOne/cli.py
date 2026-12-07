@@ -30,6 +30,12 @@ def cmd_search(args):
         print(path)
 
 
+def cmd_search_content(args):
+    p = PVFFile(args.pvf)
+    for path in p.search_content(args.keyword, args.prefix, args.limit):
+        print(path)
+
+
 def cmd_read(args):
     p = PVFFile(args.pvf)
     raw = p.read_bytes(args.path)
@@ -79,6 +85,7 @@ def main():
     x = sub.add_parser('info', help='PVF 信息'); x.add_argument('pvf'); x.set_defaults(f=cmd_info)
     x = sub.add_parser('list', help='列出文件'); x.add_argument('pvf'); x.add_argument('--prefix', default=''); x.add_argument('--limit', type=int, default=0); x.set_defaults(f=cmd_list)
     x = sub.add_parser('search', help='搜索文件'); x.add_argument('pvf'); x.add_argument('keyword'); x.add_argument('--limit', type=int, default=100); x.set_defaults(f=cmd_search)
+    x = sub.add_parser('search-content', help='按内容搜索'); x.add_argument('pvf'); x.add_argument('keyword'); x.add_argument('--prefix', default=''); x.add_argument('--limit', type=int, default=100); x.set_defaults(f=cmd_search_content)
     x = sub.add_parser('read', help='读取文件'); x.add_argument('pvf'); x.add_argument('path'); x.add_argument('--base64', action='store_true'); x.set_defaults(f=cmd_read)
     x = sub.add_parser('replace', help='定点字节替换并保存'); x.add_argument('pvf'); x.add_argument('path'); x.add_argument('old'); x.add_argument('new'); x.add_argument('--out', required=True); x.add_argument('--count', type=int, default=1); x.add_argument('--encoding', default='ascii'); x.set_defaults(f=cmd_replace)
     x = sub.add_parser('patch-probability', help='生成 HellParty 概率提升版'); x.add_argument('pvf'); x.add_argument('--out', required=True); x.set_defaults(f=cmd_patch_probability)

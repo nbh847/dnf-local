@@ -11,18 +11,37 @@ import sys
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from gui import PvfOneGUI, FOLDER_ICON, FILE_ICON
-from dir_names import display_name, DIR_NAMES
+from dir_names import dir_display, file_display, ext_color, DIR_NAMES
 from tests.test_pvf_core import SAMPLE_PVF, TARGET
 
 
 class TestDirNames(unittest.TestCase):
-    def test_known_dir(self):
-        self.assertEqual(display_name('equipment'), 'equipment 装备')
-        self.assertEqual(display_name('etc'), 'etc 杂项文件')
-        self.assertEqual(display_name('character'), 'character 角色')
+    def test_known_dir_depth0(self):
+        self.assertEqual(dir_display('equipment', 0), 'equipment · 装备')
+        self.assertEqual(dir_display('etc', 0), 'etc · 杂项配置')
+        self.assertEqual(dir_display('character', 0), 'character · 角色')
+
+    def test_known_subdir(self):
+        self.assertEqual(dir_display('weapon', 1), 'weapon · 武器')
+        self.assertEqual(dir_display('animation', 1), 'animation · 动画')
 
     def test_unknown_dir(self):
-        self.assertEqual(display_name('xyzunknown'), 'xyzunknown')
+        self.assertEqual(dir_display('xyzunknown', 0), 'xyzunknown')
+
+    def test_file_display_exact(self):
+        self.assertEqual(file_display('etc/itemdropinfo_monster_hell.etc'),
+                         'itemdropinfo_monster_hell.etc · 深渊怪物掉落概率表')
+        self.assertEqual(file_display('equipment/equipment.lst'),
+                         'equipment.lst · 装备注册表')
+
+    def test_file_display_ext(self):
+        self.assertEqual(file_display('some/random.equ'), 'random.equ · 装备')
+        self.assertEqual(file_display('some/random.skl'), 'random.skl · 技能')
+        self.assertEqual(file_display('some/unknown.zzz'), 'unknown.zzz')
+
+    def test_ext_color(self):
+        self.assertEqual(ext_color('a.equ'), '#1a6fb0')
+        self.assertEqual(ext_color('a.unknown'), '#333333')
 
 
 class TestGUI(unittest.TestCase):
@@ -60,7 +79,17 @@ class TestGUI(unittest.TestCase):
         # 中文显示名
         texts = [self.gui.tree.item(r, 'text') for r in roots]
         self.assertTrue(any('装备' in t for t in texts))
-        self.assertTrue(any('杂项文件' in t for t in texts))
+        self.assertTrue(any('杂项' in t for t in texts))
+
+    def test_root_files_not_shown_as_dirs(self):
+        """根 .lst 文件不应被误显示成目录。"""
+        self.gui.open_pvf(str(SAMPLE_PVF))
+        roots = self.gui.tree.get_children()
+        # 'itemname.lst' 是独立文件，不应有 dir: 前缀
+        self.assertNotIn('dir:itemname.lst', roots)
+        self.assertIn('itemname.lst', roots)
+        desc = self.gui.tree.item('itemname.lst', 'values')[0]
+        self.assertNotIn('目录', desc)
 
     def test_lazy_load_children(self):
         self.gui.open_pvf(str(SAMPLE_PVF))
@@ -121,6 +150,19 @@ class TestGUI(unittest.TestCase):
         self._select_target()
         with patch('gui.filedialog.asksaveasfilename', return_value=None):
             self.gui.on_export_file()  # 取消不报错
+
+    def test_search_content_button(self):
+        self.gui.open_pvf(str(SAMPLE_PVF))
+        self.gui.search_var.set('924300')
+        self.gui.on_search_content()
+        kids = self.gui.tree.get_children()
+        self.assertIn(TARGET, kids)
+
+    def test_export_dir_cancel(self):
+        self.gui.open_pvf(str(SAMPLE_PVF))
+        self.gui.tree.selection_set('dir:etc')
+        with patch('gui.filedialog.askdirectory', return_value=None):
+            self.gui.on_export_dir()  # 取消不报错
 
     def test_type_filter(self):
         self.gui.open_pvf(str(SAMPLE_PVF))

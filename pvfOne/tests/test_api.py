@@ -72,6 +72,11 @@ class TestAPI(unittest.TestCase):
         r = self.get('/api/search?keyword=itemdropinfo_monster_hell')
         self.assertIn(TARGET, r['files'])
 
+    def test_search_content_endpoint(self):
+        self.post('/api/open', {'path': str(SAMPLE_PVF)})
+        r = self.get('/api/search-content?keyword=924300&prefix=etc/')
+        self.assertIn(TARGET, r['files'])
+
     def test_file_read_text_and_base64(self):
         self.post('/api/open', {'path': str(SAMPLE_PVF)})
         q = urllib.parse.quote(TARGET)

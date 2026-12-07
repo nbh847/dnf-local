@@ -23,10 +23,11 @@ pvfOne.exe --help                # 帮助
 
 双击 `pvfOne.exe`，或带 PVF 路径启动。
 
-- **左侧层级文件树**：按目录分层（43 个顶层目录），懒加载（展开才建子节点，22 万文件不卡），中文目录名（如 `equipment 装备`、`etc 杂项文件`），文件夹/文件图标。
-- **搜索**：按路径关键字查找，结果平铺显示；「清除」恢复目录树。
+- **左侧层级文件树**：按目录分层（26 个真顶层目录），懒加载（展开才建子节点，22 万文件不卡），两列显示（路径 / 说明），中文目录名（如 `equipment · 装备`、`etc · 杂项配置`），蓝色目录文字 + 文件夹/文件图标，hover tooltip。
+- **中文路径说明**：目录带中文（一级/二级词典），文件带类型说明（`itemdropinfo_monster_hell.etc · 深渊怪物掉落概率表`、`xxx.equ · 装备`），根文件独立显示。
+- **搜索**：按路径查找（「查找」）或按文件内容查找（「搜内容」，pvfUtility 强项），结果平铺显示；「清除」恢复目录树。
 - **类型筛选**：`.equ/.skl/.etc/.mob/.lst/.ani/.tbl/.twn/.nut` 快速筛选。
-- **右键菜单**：复制路径、导出文件。
+- **右键菜单**：复制路径、导出文件、导出整个目录（pvfStudio2 的「提取」功能）。
 - **内容区**：文本视图 / HEX 十六进制视图切换，顶部显示文件大小、编号、CRC。
 - **文件菜单**：打开 PVF、另存为、导出选中文件。
 - **底部状态栏**：文件名、文件数、顶层目录数。
@@ -42,7 +43,8 @@ pvfOne.exe --help                # 帮助
 | `/api/status` | GET | 当前状态 |
 | `/api/open` | POST `{path}` | 打开 PVF |
 | `/api/files?prefix=&limit=` | GET | 文件列表 |
-| `/api/search?keyword=&limit=` | GET | 搜索文件 |
+| `/api/search?keyword=&limit=` | GET | 按路径搜索文件 |
+| `/api/search-content?keyword=&prefix=&limit=` | GET | 按文件内容搜索（pvfUtility 强项） |
 | `/api/file?path=&base64=1&encoding=` | GET | 读文件（文本或 base64） |
 | `/api/replace` | POST `{path,old,new,count}` | 定点字节替换 |
 | `/api/write` | POST `{path,content,encoding}` | 整文件等长替换 |

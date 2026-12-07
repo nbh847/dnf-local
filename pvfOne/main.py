@@ -38,7 +38,7 @@ def main():
         print('  pvfOne.exe --help              显示本帮助')
         return
 
-    CLI_COMMANDS = {'info', 'list', 'search', 'read', 'replace', 'patch-probability', 'diff'}
+    CLI_COMMANDS = {'info', 'list', 'search', 'search-content', 'read', 'replace', 'patch-probability', 'diff'}
     if args[0] in CLI_COMMANDS:
         from cli import main as cli_main
         sys.argv = ['pvfOne'] + args

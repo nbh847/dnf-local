@@ -53,6 +53,10 @@ class TestCLI(unittest.TestCase):
         out = self.invoke('search', self.pvf, 'itemdropinfo_monster_hell')
         self.assertIn(TARGET, out)
 
+    def test_search_content(self):
+        out = self.invoke('search-content', self.pvf, '924300', '--prefix', 'etc/')
+        self.assertIn(TARGET, out)
+
     def test_read(self):
         out = self.invoke('read', self.pvf, TARGET)
         self.assertIn('[drop prob count]', out)
