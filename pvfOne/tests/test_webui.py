@@ -52,6 +52,17 @@ class TestWebUIAssets(unittest.TestCase):
         do_open = text.index("api('/open', 'POST', {path})")
         self.assertLess(show, do_open)
 
+    def test_resizable_sidebar(self):
+        # 侧边栏可拖动调宽：初始 330px，分隔条 + 拖动逻辑 + 双击复位
+        text = INDEX.read_text(encoding='utf-8')
+        self.assertIn('id="sidebar"', text)
+        self.assertIn('id="resizer"', text)
+        self.assertIn('class="resizer"', text)
+        self.assertIn('DEFAULT_WIDTH', text)
+        self.assertIn("addEventListener('mousedown'", text)
+        self.assertIn("addEventListener('mousemove'", text)
+        self.assertIn("addEventListener('dblclick'", text)
+
     def test_descriptions_are_specific(self):
         # 说明列要给具体职责，不是笼统的「目录/文本/注册表」
         text = INDEX.read_text(encoding='utf-8')
@@ -101,6 +112,13 @@ class TestWebUIAssets(unittest.TestCase):
                    'copyPath', 'setView', 'collapseAll', 'showStats', 'filterType',
                    'showAbout', 'doSearch', 'clearSearch', 'renderTree']:
             self.assertIn(f'function {fn}', text, f'缺少函数 {fn}')
+
+    def test_menu_hover_switch(self):
+        # 点开一个菜单后，鼠标划过其它菜单标签应自动展开，不用逐个点击
+        text = INDEX.read_text(encoding='utf-8')
+        self.assertIn('label.onmouseenter', text)
+        self.assertIn("menuEls.some(m => m.classList.contains('open'))", text)
+        self.assertIn('openMenu(menu)', text)
 
     def test_js_no_syntax_obvious_error(self):
         text = INDEX.read_text(encoding='utf-8')
