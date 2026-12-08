@@ -106,6 +106,20 @@ class TestWebUIAssets(unittest.TestCase):
         self.assertIn('confirm(', text[save_idx:save_idx+300])
         self.assertNotIn('confirm(', text[cancel_idx:cancel_idx+180])
 
+    def test_highlight_scrollable(self):
+        # 文本/HEX 模式高亮层必须可滚动（textarea 隐藏时全靠它接收滚轮）
+        text = INDEX.read_text(encoding='utf-8')
+        self.assertNotIn('pointer-events: none; z-index: 1;', text)
+        # 外层 viewer 不滚动（避免外侧滚动条），滚动条只在文本区
+        self.assertIn('flex: 1; overflow: hidden; padding: 0; background: var(--bg);', text)
+        idx = text.index('#edit-highlight::-webkit-scrollbar')
+        self.assertIn('width: 10px', text[idx:idx+60])
+        self.assertIn('width: 10px', text[idx:idx+80])
+        # 滑块用亮色，深色背景下清晰可见
+        self.assertIn('#edit-highlight::-webkit-scrollbar-thumb { background: #6a6a8f;', text)
+        # 大文件完整显示：前端不再传 64KB 截断参数
+        self.assertNotIn('max_bytes=65536', text)
+
     def test_crlf_no_blank_line(self):
         # CRLF 的 PVF 脚本渲染不能出现空行/内容错位：highlightPVF 必须先去掉 \r
         text = INDEX.read_text(encoding='utf-8')
