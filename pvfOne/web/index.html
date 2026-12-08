@@ -315,6 +315,15 @@
         <option>.mob</option><option>.lst</option><option>.ani</option>
         <option>.tbl</option><option>.twn</option><option>.nut</option>
       </select>
+      <select id="encoding" title="文本解码编码（乱码时切换试试；自动=智能识别中文/韩文）">
+        <option value="auto" selected>自动识别</option>
+        <option value="gbk">CN 中文(GBK)</option>
+        <option value="cp949">KR 韩文</option>
+        <option value="big5">TW 繁体(Big5)</option>
+        <option value="shift_jis">JP 日文</option>
+        <option value="utf-8">UTF-8</option>
+        <option value="utf-16le">Unicode</option>
+      </select>
     </div>
   </div>
 
@@ -577,9 +586,15 @@ function buildTree(files) {
   }
   return root;
 }
-// 目录/文件说明：解释「具体是干什么的」，不是笼统的类型标签
-const CN = {aicharacter:'AI角色/NPC行为脚本',appendage:'状态APD/增益效果',aura:'光环装扮属性',character:'职业基础参数/技能树',common:'通用基础数据',creature:'宠物属性与技能',data:'通用数据表',dungeon:'地下城地图/难度/掉落',equipment:'武器防装属性与装扮',etc:'掉落概率/难度等玩法参数',event:'限时活动配置',itemshop:'商城物品与礼包',map:'地图布局/关卡/怪物配置',monster:'怪物属性/AI/掉落',npc:'NPC外观/对话/行为',passiveobject:'召唤物/陷阱等实体',pet:'宠物系统数据',quest:'主线支线任务定义',region:'区域与地图分区',sample:'模板与示例',skill:'技能脚本/等级/中文名表',stackable:'消耗品/材料等堆叠物',town:'城镇入口/NPC位置',worldmap:'大地图区域与移动',stagemap:'关卡阶段配置',ui:'UI布局与图标',stringtable:'多语言文本池',weapon:'按武器类型分类',animation:'序列帧动画数据',avatar:'时装外观部件',script:'NUT脚本逻辑',config:'参数设置',image:'图像资源',sound:'声音资源',item:'物品条目',set:'套装组合配置'};
-const EXT = {'.equ':'装备定义/属性外观','.skl':'技能脚本/效果等级','.mob':'怪物定义/属性AI','.npc':'NPC定义/外观行为','.etc':'参数表/掉落难度','.tbl':'数值等级概率表','.lst':'名称映射表/字符串到ID','.chn':'中文文本表(GBK)','.kor':'韩文原文表','.jpn':'日文文本表','.str':'多语言字符串表','.ani':'序列帧动画','.act':'角色动作指令','.atk':'攻击判定与伤害','.nut':'Squirrel脚本','.twn':'城镇入口连接点','.qst':'任务流程与奖励','.txt':'说明文档/提示','.ptl':'特效粒子','.obj':'召唤物/装置定义','.apd':'增益减益状态','.key':'连招/技能键位','.til':'地图瓦片'};
+// 说明表与 dir_names.py 同步：知道含义才备注，不知道就留空
+// 顶层目录
+const DIR = {aicharacter:'AI角色 · NPC 战斗/行为脚本',appendage:'状态APD · 角色状态/增益效果参数',aura:'光环 · 光环类装扮属性',character:'角色 · 职业基础参数与技能树',common:'公共 · 跨模块共用的基础数据',creature:'宠物 · 宠物属性与技能',data:'数据 · 通用数据表',dungeon:'副本 · 地下城地图、难度与掉落',equipment:'装备 · 武器防装属性与装扮',etc:'杂项配置 · 掉落概率/难度等玩法参数',event:'活动 · 限时活动相关配置',itemshop:'商城 · 商城物品与礼包配置',map:'地图 · 地图布局、关卡与怪物配置',monster:'怪物 · 怪物属性、AI 与掉落',npc:'NPC · NPC 外观、对话与行为',passiveobject:'被动对象 · 召唤物/陷阱等实体',pet:'宠物 · 宠物系统数据',quest:'任务 · 主线/支线任务定义',region:'地区 · 区域与地图分区',sample:'示例 · 模板与示例文件',skill:'技能 · 技能脚本、等级与中文名表',stackable:'堆叠物 · 消耗品/材料等可堆叠物品',town:'城镇 · 城镇入口、NPC 位置与功能',worldmap:'世界地图 · 大地图区域与移动',stringtable:'字符串表 · 多语言文本池',stagemap:'阶段地图 · 关卡阶段配置',ui:'界面 · UI 布局与图标配置'};
+// 子目录：只收录能确认含义的通用名，其余（多为具体怪物/地图名）留空
+const SUBDIR = {animation:'动画 · 序列帧动画数据',character:'角色 · 按职业分类的数据',common:'通用 · 各职业共用部分',monster:'怪物 · 怪物相关资源',npc:'NPC · NPC 相关资源',weapon:'武器 · 按武器类型分类',avatar:'装扮 · 时装外观部件',config:'配置 · 参数设置',script:'脚本 · NUT 脚本逻辑',image:'贴图 · 图像资源',sound:'音效 · 声音资源',item:'物品 · 物品条目',set:'套装 · 套装组合配置',actionobject:'动作对象 · 可交互实体/机关',ai:'AI 行为 · 思考模式与技能判断',cash:'商城物品 · 点券/礼包类道具',creature:'生物 · 宠物与召唤生物',effect:'特效 · 粒子与效果动画',emblem:'徽章 · 技能/属性徽章',etc:'杂项 · 其他配置与资源',event:'活动 · 限时活动配置与物品',inventory:'背包 · 背包/物品栏界面',mapobject:'地图对象 · 陷阱/机关等对象',material:'材料 · 合成/制作材料',professional:'职业物品 · 附魔珠/药水/傀儡',quest:'任务 · 任务与任务物品',recipe:'配方 · 装备制作配方',sample:'示例 · 模板与示例文件',skill:'技能数据 · 职业技能配置',spirit:'幻灵 · 精灵类攻击与特效',ui:'界面 · UI 布局与配置'};
+// 扩展名：只收录能确认含义的，其余留空
+const EXT = {'.equ':'装备定义 · 属性/等级/外观','.skl':'技能脚本 · 技能效果与等级参数','.mob':'怪物定义 · 属性/AI/掉落','.npc':'NPC 定义 · 外观/对话/行为','.etc':'参数表 · 掉落/难度等玩法配置','.tbl':'数据表 · 数值/等级/概率表','.lst':'名称/注册列表 · 字符串到 ID 的映射','.chn':'中文字符串表 · GBK 编码的本地化文本','.kor':'韩文字符串表 · 原始韩文文本','.jpn':'日文字符串表 · 日文文本','.str':'字符串表 · 多语言文本条目','.ani':'动画数据 · 序列帧','.act':'动作数据 · 角色动作指令','.atk':'攻击信息 · 攻击判定与伤害','.ptl':'粒子效果 · 特效粒子','.lay':'动作层 · 动画分层','.obj':'被动对象 · 召唤物/装置定义','.apd':'状态APD · 增益/减益状态','.utc':'用户技能 · 自定义技能','.twn':'城镇入口 · 城镇地图连接点','.map':'地图数据 · 关卡布局','.dgn':'副本数据 · 地下城配置','.qst':'任务定义 · 任务流程与奖励','.stk':'堆叠物 · 物品属性/等级/堆叠','.cre':'宠物 · 宠物数据','.vpc':'NPC脚本 · NPC 逻辑','.nut':'NUT脚本 · Squirrel 运行时脚本','.txt':'文本说明 · 说明文档/提示','.bin':'二进制数据','.img':'贴图 · 图像资源','.wav':'音效 · 声音资源','.dat':'数据文件','.idx':'索引文件','.key':'按键配置 · 连招/技能键位','.til':'地图瓦片 · 地图组成单元','.ai':'AI行为脚本 · 思考/技能判断模式','.als':'动画列表 · 动画引用与组合','.aic':'AI角色配置 · 角色 AI 参数','.wrd':'场景脚本 · 环境/房间逻辑','.gdata':'引导数据 · 新手引导页面配置','.shp':'商店配置 · NPC 商店与售卖物品','.sd':'技能/界面数据 · 详细参数与 UI 配置','.rtf':'RTF 文档 · 格式说明文档','.chr':'角色定义 · 职业与成长类型','.ui':'界面数据 · UI 布局配置'};
+// 精确文件名说明：优先级高于扩展名，来自 dir_names.py + 文件实际内容核对
+const FILE = {'string.lst':'字符串文件注册表 · 编号到 .chn/.kor/.jpn 文件名','n_string.lst':'字符串索引','aicharactername.lst':'AI角色名称表 · 韩文名到 ID','itemname.lst':'物品名称表 · 韩文名到 ID','monstername.lst':'怪物名称表 · 韩文名到 ID','npcname.lst':'NPC名称表 · 韩文名到 ID','passiveobjectname.lst':'被动对象名称表 · 韩文名到 ID','skillname0.lst':'技能名称表 0 · 韩文名到 ID','skillname1.lst':'技能名称表 1 · 韩文名到 ID','skillname2.lst':'技能名称表 2 · 韩文名到 ID','skillname3.lst':'技能名称表 3 · 韩文名到 ID','skillname4.lst':'技能名称表 4 · 韩文名到 ID','skillname5.lst':'技能名称表 5 · 韩文名到 ID','howtoaddstring.txt':'字符串添加说明 · 多语言写法文档','howtostringadd.txt':'字符串添加说明 · 多语言写法文档','japlotalcommander_scriptlist.txt':'脚本文件列表 · 编号到脚本路径','korlotalcommander_scriptlist.txt':'脚本文件列表 · 编号到脚本路径','lst file control for international.txt':'国际版脚本配置 · 各国追加脚本说明','equipment/equipment.lst':'装备注册表 · 装备名到 ID','equipment/equipment.chn.str':'装备中文名称表 · GBK 编码','stackable/stackable.lst':'堆叠物注册表','stackable/stackable.chn.str':'堆叠物中文名称表','monster/monster.lst':'怪物注册表','monster/monstername.lst':'怪物名称表','town/town.lst':'城镇注册表','map/map.lst':'地图注册表','dungeon/dungeon.lst':'副本注册表','quest/quest.lst':'任务注册表','skill/skill.chn.str':'技能中文名称表 · 游戏显示的中文技能名来源','skill/skill.kor.str':'技能韩文原文表','stringtable.bin':'字符串表二进制','etc/itemdropinfo_monster_hell.etc':'深渊怪物掉落概率表','etc/itemdropinfo.etc':'掉落概率表','etc/equipmentupgrade.etc':'装备升级配置'};
 
 function renderTree() {
   const tree = document.getElementById('tree');
@@ -616,8 +631,8 @@ function makeDir(name, node, depth, fullPath) {
   row.className = 'tree-item';
   row.dataset.path = fullPath;
   const indent = `<span class="indent" style="width:${depth*16}px"></span>`;
-  const cn = CN[name.toLowerCase()];
-  row.innerHTML = `${indent}<span class="tree-caret">▶</span><span class="tree-icon">📁</span><span class="tree-name">${name}</span><span class="tree-desc">${cn||'资源目录'}</span>`;
+  const cn = (depth === 0 ? DIR : SUBDIR)[name.toLowerCase()];
+  row.innerHTML = `${indent}<span class="tree-caret">▶</span><span class="tree-icon">📁</span><span class="tree-name">${name}</span><span class="tree-desc">${cn||''}</span>`;
   const children = document.createElement('div');
   children.style.display = 'none';
   let loaded = false;
@@ -651,8 +666,8 @@ function makeFile(path, name, depth) {
   const base = name.split('/').pop();
   const dot = base.lastIndexOf('.');
   const ext = dot>=0 ? base.slice(dot).toLowerCase() : '';
-  const cn = EXT[ext];
-  row.innerHTML = `${indent}<span class="tree-caret"></span><span class="tree-icon">📄</span><span class="tree-name">${base}</span><span class="tree-desc">${cn||'数据文件'}</span>`;
+  const cn = FILE[path.toLowerCase()] || FILE[base.toLowerCase()] || EXT[ext];
+  row.innerHTML = `${indent}<span class="tree-caret"></span><span class="tree-icon">📄</span><span class="tree-name">${base}</span><span class="tree-desc">${cn||''}</span>`;
   row.onclick = (e) => { e.stopPropagation(); selectRow(row); openFile(path); };
   return row;
 }
@@ -662,12 +677,14 @@ function selectRow(row) {
 }
 async function openFile(path) {
   currentPath = path;
-  const r = await api('/file?path=' + encodeURIComponent(path) + '&max_bytes=65536');
+  const enc = (document.getElementById('encoding') || {}).value || 'auto';
+  const r = await api('/file?path=' + encodeURIComponent(path) + '&encoding=' + encodeURIComponent(enc) + '&max_bytes=65536');
   if (r.error) { toast('读取失败: ' + r.error); return; }
   const name = path.split('/').pop();
   document.getElementById('content-title').textContent = name;
   const truncTip = r.truncated ? `<span style="color:var(--orange)">已截断，仅显示前 64KB（完整内容请用「导出文件」）</span>` : '';
-  document.getElementById('content-meta').innerHTML = `<span>路径 <b>${path}</b></span><span>大小 <b>${r.size.toLocaleString()} 字节</b></span>${truncTip}`;
+  const encLabel = (document.getElementById('encoding').selectedOptions[0] || {}).text || enc;
+  document.getElementById('content-meta').innerHTML = `<span>路径 <b>${path}</b></span><span>大小 <b>${r.size.toLocaleString()} 字节</b></span><span>编码 <b>${encLabel}</b></span>${truncTip}`;
   const v = document.getElementById('viewer');
   v.className = hexMode ? 'hex' : '';
   if (hexMode) {
@@ -734,6 +751,10 @@ document.getElementById('btn-search-content').onclick = () => doSearch(true);
 document.getElementById('btn-clear').onclick = clearSearch;
 document.getElementById('search').onkeydown = e => { if(e.key==='Enter') doSearch(false); };
 document.getElementById('path-filter').oninput = renderTree;
+// 切换编码：重新按新编码渲染当前文件（pvfUtility 同款功能）
+document.getElementById('encoding').onchange = () => {
+  if (currentPath) { openFile(currentPath); toast('已切换编码'); }
+};
 document.getElementById('type-filter').onchange = e => {
   const ext = e.target.value;
   if (!ext) { clearSearch(); return; }

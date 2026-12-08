@@ -52,6 +52,16 @@ class TestWebUIAssets(unittest.TestCase):
         do_open = text.index("api('/open', 'POST', {path})")
         self.assertLess(show, do_open)
 
+    def test_encoding_selector(self):
+        # 工具栏编码下拉（pvfUtility 同款）：默认 CN(GBK)，支持 KR/TW/JP/UTF8/Unicode
+        text = INDEX.read_text(encoding='utf-8')
+        self.assertIn('id="encoding"', text)
+        self.assertIn('value="auto" selected', text)  # 默认智能识别（中文文件显示中文）
+        for enc in ['cp949', 'gbk', 'big5', 'shift_jis', 'utf-8', 'utf-16le']:
+            self.assertIn(f'value="{enc}"', text)
+        self.assertIn("getElementById('encoding').onchange", text)
+        self.assertIn("encoding=' + encodeURIComponent(enc)", text)
+
     def test_resizable_sidebar(self):
         # 侧边栏可拖动调宽：初始 330px，分隔条 + 拖动逻辑 + 双击复位
         text = INDEX.read_text(encoding='utf-8')
@@ -67,10 +77,13 @@ class TestWebUIAssets(unittest.TestCase):
         # 说明列要给具体职责，不是笼统的「目录/文本/注册表」
         text = INDEX.read_text(encoding='utf-8')
         self.assertIn('掉落概率/难度等玩法参数', text)
-        self.assertIn('名称映射表/字符串到ID', text)
+        self.assertIn('名称/注册列表 · 字符串到 ID 的映射', text)
         self.assertIn('说明文档/提示', text)
         self.assertNotIn("'lst':'注册表'", text)
         self.assertNotIn("'txt':'文本'", text)
+        # 未知项留空，不再用「资源目录/数据文件」占位
+        self.assertNotIn("cn||'资源目录'", text)
+        self.assertNotIn("cn||'数据文件'", text)
 
     def test_no_duplicate_open_button(self):
         # 工具栏不应再放「打开 PVF / 另存为 / 导出文件」，避免与文件菜单重复
@@ -186,6 +199,16 @@ class TestWebUIApiCORS(unittest.TestCase):
         # 清除
         post('/api/recent/clear', {})
         self.assertEqual(get('/api/recent')['items'], [])
+
+    def test_smart_encoding(self):
+        # 智能编码：GBK 中文显示中文，cp949 韩文不被 GBK 误读成乱码
+        chn = '后跳'.encode('gbk')
+        self.assertIn('后跳', api.decode_bytes(chn, 'auto'))
+        kor = '백스텝'.encode('cp949')
+        self.assertIn('백스텝', api.decode_bytes(kor, 'auto'))
+        # 显式指定编码仍生效
+        self.assertIn('后跳', api.decode_bytes(chn, 'gbk'))
+        self.assertIn('백스텝', api.decode_bytes(kor, 'cp949'))
 
     def test_file_max_bytes(self):
         def post(p, o):

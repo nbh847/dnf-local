@@ -76,6 +76,27 @@ def _json(obj, status=200):
     return json.dumps(obj, ensure_ascii=False).encode('utf-8'), status
 
 
+def decode_bytes(raw: bytes, enc: str) -> str:
+    """按编码解码；enc='auto' 时智能检测中/韩编码。"""
+    if enc != 'auto':
+        return raw.decode(enc, 'replace')
+    sample = raw[:8192]
+    try:
+        gbk = sample.decode('gbk')
+    except UnicodeDecodeError:
+        return raw.decode('cp949', 'replace')
+    try:
+        kor = sample.decode('cp949')
+    except UnicodeDecodeError:
+        return raw.decode('gbk', 'replace')
+    cjk = lambda s: sum(1 for c in s if '\u4e00' <= c <= '\u9fff')
+    hangul = sum(1 for c in kor if '\uac00' <= c <= '\ud7af')  # 韩文音节
+    # cp949 解出韩文音节 -> 真韩文文本；否则 GBK 解出汉字 -> 中文
+    if hangul > 0 and cjk(gbk) <= hangul:
+        return raw.decode('cp949', 'replace')
+    return raw.decode('gbk' if cjk(gbk) > 0 else 'cp949', 'replace')
+
+
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, fmt, *args):
         print('[api]', self.address_string(), fmt % args)
@@ -153,7 +174,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/file':
             target = q.get('path', [''])[0]
             b64 = q.get('base64', ['0'])[0] == '1'
-            enc = q.get('encoding', ['cp949'])[0]
+            enc = q.get('encoding', ['auto'])[0]
             max_bytes = int(q.get('max_bytes', ['0'])[0])  # 0 = 不截断
             try:
                 raw = p.read_bytes(target)
@@ -163,7 +184,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send({'path': target, 'size': len(raw), 'truncated': truncated,
                                        'base64': base64.b64encode(shown).decode('ascii')})
                 return self._send({'path': target, 'size': len(raw), 'truncated': truncated,
-                                   'content': shown.decode(enc, 'replace')})
+                                   'content': decode_bytes(shown, enc),
+                                   'encoding_used': enc})
             except Exception as e:
                 return self._send({'error': str(e)}, 404)
 
@@ -221,7 +243,7 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/write':
             target = b.get('path', '')
             content = b.get('content', '')
-            enc = b.get('encoding', 'cp949')
+            enc = b.get('encoding', 'gbk')
             try:
                 p.write_bytes(target, content.encode(enc))
                 return self._send({'ok': True})

@@ -120,7 +120,8 @@ class TestAPI(unittest.TestCase):
 
     def test_write_endpoint(self):
         self.post('/api/open', {'path': str(SAMPLE_PVF)})
-        txt = self.get('/api/file?path=' + urllib.parse.quote(TARGET))['content']
+        # 显式 cp949 读写一致（该文件注释是韩文，避免 auto 检测与 gbk 写入冲突）
+        txt = self.get('/api/file?path=' + urllib.parse.quote(TARGET) + '&encoding=cp949')['content']
         r = self.post('/api/write', {'path': TARGET, 'content': txt, 'encoding': 'cp949'})
         self.assertTrue(r['ok'])
 

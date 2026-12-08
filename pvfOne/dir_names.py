@@ -57,6 +57,25 @@ SUBDIR_NAMES = {
     'sound': '音效 · 声音资源',
     'item': '物品 · 物品条目',
     'set': '套装 · 套装组合配置',
+    # 以下按 PVF 实际内容核对，其余子目录名（多为具体怪物/地图名）留空
+    'actionobject': '动作对象 · 可交互实体/机关',
+    'ai': 'AI 行为 · 思考模式与技能判断',
+    'cash': '商城物品 · 点券/礼包类道具',
+    'creature': '生物 · 宠物与召唤生物',
+    'effect': '特效 · 粒子与效果动画',
+    'emblem': '徽章 · 技能/属性徽章',
+    'etc': '杂项 · 其他配置与资源',
+    'event': '活动 · 限时活动配置与物品',
+    'inventory': '背包 · 背包/物品栏界面',
+    'mapobject': '地图对象 · 陷阱/机关等对象',
+    'material': '材料 · 合成/制作材料',
+    'professional': '职业物品 · 附魔珠/药水/傀儡',
+    'quest': '任务 · 任务与任务物品',
+    'recipe': '配方 · 装备制作配方',
+    'sample': '示例 · 模板与示例文件',
+    'skill': '技能数据 · 职业技能配置',
+    'spirit': '幻灵 · 精灵类攻击与特效',
+    'ui': '界面 · UI 布局与配置',
 }
 
 # 扩展名：中文名 + 职责说明（替换原来的「目录/文本/注册表」标签）
@@ -96,11 +115,23 @@ EXT_NAMES = {
     '.idx': '索引文件',
     '.key': '按键配置 · 连招/技能键位',
     '.til': '地图瓦片 · 地图组成单元',
+    # 以下按 PVF 实际内容核对；未确认的扩展名留空
+    '.ai': 'AI行为脚本 · 思考/技能判断模式',
+    '.als': '动画列表 · 动画引用与组合',
+    '.aic': 'AI角色配置 · 角色 AI 参数',
+    '.stk': '堆叠物 · 物品属性/等级/堆叠',
+    '.wrd': '场景脚本 · 环境/房间逻辑',
+    '.gdata': '引导数据 · 新手引导页面配置',
+    '.shp': '商店配置 · NPC 商店与售卖物品',
+    '.sd': '技能/界面数据 · 详细参数与 UI 配置',
+    '.rtf': 'RTF 文档 · 格式说明文档',
+    '.chr': '角色定义 · 职业与成长类型',
+    '.ui': '界面数据 · UI 布局配置',
 }
 
 # 常见具体文件的中文说明（精确路径匹配，优先级最高）
 FILE_NAMES = {
-    'string.lst': '字符串文件注册表 · 登记 .chn/.kor/.jpn 字符串表编号',
+    'string.lst': '字符串文件注册表 · 编号到 .chn/.kor/.jpn 文件名',
     'equipment/equipment.lst': '装备注册表 · 装备名到 ID 的映射',
     'equipment/equipment.chn.str': '装备中文名称表 · GBK 编码',
     'stackable/stackable.lst': '堆叠物注册表',
@@ -118,6 +149,24 @@ FILE_NAMES = {
     'etc/itemdropinfo_monster_hell.etc': '深渊怪物掉落概率表',
     'etc/itemdropinfo.etc': '掉落概率表',
     'etc/equipmentupgrade.etc': '装备升级配置',
+    # 根目录名称表（名称 → ID），按 PVF 实际内容核对
+    'aicharactername.lst': 'AI角色名称表 · 韩文名到 ID',
+    'itemname.lst': '物品名称表 · 韩文名到 ID',
+    'monstername.lst': '怪物名称表 · 韩文名到 ID',
+    'npcname.lst': 'NPC名称表 · 韩文名到 ID',
+    'passiveobjectname.lst': '被动对象名称表 · 韩文名到 ID',
+    'skillname0.lst': '技能名称表 0 · 韩文名到 ID',
+    'skillname1.lst': '技能名称表 1 · 韩文名到 ID',
+    'skillname2.lst': '技能名称表 2 · 韩文名到 ID',
+    'skillname3.lst': '技能名称表 3 · 韩文名到 ID',
+    'skillname4.lst': '技能名称表 4 · 韩文名到 ID',
+    'skillname5.lst': '技能名称表 5 · 韩文名到 ID',
+    # 根目录注册表 / 配置 / 文档
+    'japlotalcommander_scriptlist.txt': '脚本文件列表 · 编号到脚本路径',
+    'korlotalcommander_scriptlist.txt': '脚本文件列表 · 编号到脚本路径',
+    'lst file control for international.txt': '国际版脚本配置 · 各国追加脚本说明',
+    'howtoaddstring.txt': '字符串添加说明 · 多语言写法文档',
+    'howtostringadd.txt': '字符串添加说明 · 多语言写法文档',
 }
 
 

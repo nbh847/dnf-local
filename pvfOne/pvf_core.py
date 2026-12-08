@@ -135,8 +135,30 @@ class PVFFile:
         decrypt_block(blk, e.file_crc)
         return bytes(blk[:e.file_len])
 
-    def read_text(self, path: str, encoding: str = 'cp949') -> str:
-        return self.read_bytes(path).decode(encoding, 'replace')
+    def read_text(self, path: str, encoding: str = 'auto') -> str:
+        """读取文本。encoding='auto' 时智能检测中/韩编码，否则按指定编码解码。
+
+        智能检测：GBK 解码后中文（CJK）字符占多者优先 GBK，否则 cp949。
+        这样 .chn.str（GBK 中文）显示中文，而韩文注释的 .etc 显示韩文，不会乱码。
+        """
+        if encoding != 'auto':
+            return self.read_bytes(path).decode(encoding, 'replace')
+        raw = self.read_bytes(path)
+        sample = raw[:8192]
+        try:
+            gbk = sample.decode('gbk')
+        except UnicodeDecodeError:
+            return raw.decode('cp949', 'replace')
+        try:
+            kor = sample.decode('cp949')
+        except UnicodeDecodeError:
+            return raw.decode('gbk', 'replace')
+        def cjk(s):
+            return sum(1 for c in s if '\u4e00' <= c <= '\u9fff')
+        hangul = sum(1 for c in kor if '\uac00' <= c <= '\ud7af')  # 韩文音节
+        if hangul > 0 and cjk(gbk) <= hangul:
+            return raw.decode('cp949', 'replace')
+        return raw.decode('gbk' if cjk(gbk) > 0 else 'cp949', 'replace')
 
     # 文本类扩展名：内容搜索默认只搜这些，避免遍历 22 万个二进制块（慢）
     TEXT_EXTS = {'.etc', '.lst', '.txt', '.tbl', '.str', '.nut', '.cfg', '.ini',
