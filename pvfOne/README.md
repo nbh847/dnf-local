@@ -96,10 +96,11 @@ Python 虚拟环境在项目根 `.venv/`，所有 Python 操作用它：
 ```bash
 cd pvfOne
 ../.venv/Scripts/python.exe -m PyInstaller --noconfirm --onefile --windowed \
-    --name pvfOne --distpath dist --workpath build --specpath . \
-    --add-data "web;web" --hidden-import webview --hidden-import pythonnet main.py
+    --name pvfOne --icon pvfOne.ico --distpath dist --workpath build --specpath . \
+    --add-data "web;web" --add-data "pvfOne.png;." \
+    --hidden-import webview --hidden-import pythonnet main.py
 
-# --windowed 双击无黑框；--add-data 把前端资源打进 exe；
+# --windowed 双击无黑框；--icon 设置程序图标；--add-data 把前端资源打进 exe；
 # cli 子命令从命令行调用时输出仍正常，HTTP API 模式不受影响。
 ```
 
@@ -112,6 +113,8 @@ cd pvfOne
 - `api.py`：本地 HTTP API（含 CORS，供 Web 前端与 AI agent）
 - `cli.py`：命令行
 - `main.py`：统一入口
+- `make_icon.py`：图标生成脚本（Pillow 绘制 PNG + ICO，4x 超采样抗锯齿）
+- `pvfOne.png` / `pvfOne.ico`：程序图标（深蓝圆角底 + 文档 + 蓝色定位点，呼应"定点修改"）；exe 打包用 `--icon pvfOne.ico`
 - `tests/`：81 项测试（core / gui / api / cli / main / webui）
 
 ## 约束
