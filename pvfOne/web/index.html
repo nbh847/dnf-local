@@ -23,11 +23,12 @@
     --mono: Consolas, "Cascadia Mono", monospace;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: var(--font); background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; font-size: 13px; }
+  body { font-family: var(--font); background: var(--bg); color: var(--text); height: 100vh; overflow: hidden; font-size: 13px; display: flex; flex-direction: column; }
 
   /* 菜单栏 */
   .menubar {
-    height: 32px; background: var(--bg-2); border-bottom: 1px solid var(--border);
+    height: 32px; flex: 0 0 32px; flex-shrink: 0; position: relative; z-index: 60;
+    background: var(--bg-2); border-bottom: 1px solid var(--border);
     display: flex; align-items: center; padding: 0 12px; gap: 2px;
   }
   .menu { position: relative; }
@@ -149,7 +150,8 @@
 
   /* 顶栏 */
   .topbar {
-    height: 50px; background: var(--bg-2); border-bottom: 1px solid var(--border);
+    height: 50px; flex: 0 0 50px; flex-shrink: 0; position: relative; z-index: 55;
+    background: var(--bg-2); border-bottom: 1px solid var(--border);
     display: flex; align-items: center; padding: 0 16px; gap: 10px;
   }
   .logo { font-size: 17px; font-weight: 700; color: var(--accent); letter-spacing: .5px; margin-right: 8px; flex-shrink: 0; }
@@ -179,7 +181,7 @@
   }
 
   /* 主布局 */
-  .main { display: flex; height: calc(100vh - 52px); position: relative; }
+  .main { display: flex; flex: 1 1 auto; min-height: 0; position: relative; }
 
   /* 打开 PVF 时的加载过渡遮罩 */
   #loading-overlay {
@@ -360,6 +362,11 @@
   .s-num { color: #8ab4ff; }
   .s-ref { color: #9a9ab5; }
   .s-comment { color: #6f6f8a; font-style: italic; }
+  /* 韩文备注的中文旁注：文本页专用，同行显示，用黑体+橙色区别于等宽代码注释 */
+  .s-ko-cn {
+    font-family: "Microsoft YaHei", "微软雅黑", sans-serif;
+    color: var(--orange); font-style: normal; font-size: 12px; margin-left: 10px;
+  }
   /* skillname*.lst：韩文原文 + 旁边中文名（不同样式，不替代原文） */
   #viewer.with-cn { line-height: 1.9; }
   .cn-orig { color: var(--text); }
@@ -405,7 +412,8 @@
 
   /* 状态栏 */
   .statusbar {
-    height: 26px; background: var(--bg-2); border-top: 1px solid var(--border);
+    height: 26px; flex: 0 0 26px; flex-shrink: 0;
+    background: var(--bg-2); border-top: 1px solid var(--border);
     display: flex; align-items: center; padding: 0 16px; font-size: 11px; color: var(--text-dim);
   }
   .statusbar .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--text-dim); margin-right: 7px; }
@@ -1047,7 +1055,8 @@ async function openFile(path) {
     // 与编辑页共用同一渲染：语法高亮 + 独立行号列，像素级一致
     window.__editCnMap = r.cn_map;
     window.__editRefMap = r.ref_map;
-    document.getElementById('edit-highlight').innerHTML = highlightPVF(r.content, r.cn_map, r.ref_map);
+    // 文本页：韩文备注旁显示中文翻译（编辑页不翻译，保持原文与光标对齐）
+    document.getElementById('edit-highlight').innerHTML = highlightPVF(r.content, r.cn_map, r.ref_map, true);
     const n = r.content.replace(/\r/g, '').split('\n').length;
     document.getElementById('edit-lines').textContent = Array.from({length: n}, (_, i) => String(i + 1).padStart(4, ' ')).join('\n');
   }
@@ -1063,8 +1072,63 @@ async function openFile(path) {
   document.getElementById('edit-lines').scrollTop = 0;
 }
 
+// ---- 韩文备注 → 中文旁注 ----
+// 只用于文本页「旁边显示」，不改原文、不写文件；编辑页不调用，避免打乱光标对齐。
+// 离线词典：整句优先（语序自然），再按长度降序逐词替换；未收录的韩文保留原文。
+const KO_CN_PHRASES = [
+  ['해체(60레벨 아이템까지 해체 가능하도록 7레벨로 수정)', '拆解（改为 7 级，以便能拆解 60 级道具）'],
+  ['60레벨 아이템까지 해체 가능하도록 7레벨로 수정', '改为 7 级，以便能拆解 60 级道具'],
+  ['결투장, 전쟁지역, 사망의 탑, 싸우자', '决斗场、战争地区、死亡之塔、开战吧'],
+];
+const KO_CN_TERMS = {
+  // 技能与备注常用词
+  '캔슬 마릴린 로즈': '取消玛丽莲玫瑰', '마릴린 로즈': '玛丽莲玫瑰',
+  '라이징샷': '上升射击', '백스텝': '后撤步', '백스탭': '后撤步',
+  '기본기 숙련': '基础技熟练', '기본기 수련': '基础技修炼',
+  '세공': '精加工', '화학': '化学', '가죽': '皮革', '해체': '拆解', '캔슬': '取消',
+  '기본기': '基础技', '숙련': '熟练', '수련': '修炼', '해제': '解除', '스킬': '技能',
+  // 地区 / 模式
+  '결투장': '决斗场', '전쟁지역': '战争地区', '사망의 탑': '死亡之塔', '싸우자': '开战吧',
+  '던전': '副本', '지역': '地区', '몬스터': '怪物',
+  // 通用备注词
+  '아이템': '道具', '레벨': '等级', '까지': '为止', '가능': '可', '하도록': '以便',
+  '수정필요': '需修改', '수정': '修改', '변경': '变更', '조정': '调整',
+  '추가': '添加', '삭제': '删除', '적용': '应用', '제외': '排除', '포함': '包含',
+  '기준': '基准', '수치': '数值', '비율': '比率', '배율': '倍率', '확률': '概率',
+  '드랍률': '掉落率', '드랍': '掉落', '드롭': '掉落',
+  '이펙트': '特效', '데미지': '伤害', '공격': '攻击', '방어': '防御',
+  '마법': '魔法', '물리': '物理', '속도': '速度', '이동': '移动', '회복': '恢复',
+  '체력': '体力', '마나': '魔法值', '무기': '武器', '방어구': '防具',
+  '장비': '装备', '장착': '装备', '착용': '穿戴', '옵션': '选项', '속성': '属性',
+  '버프': '增益', '디버프': '减益', '상태': '状态', '지속': '持续', '시간': '时间',
+  '쿨타임': '冷却时间', '재사용': '重复使用', '슈퍼아머': '霸体', '무적': '无敌',
+  '히트': '命中', '명중': '命中', '회피': '回避', '크리티컬': '暴击',
+  '범위': '范围', '거리': '距离', '대상': '对象', '플레이어': '玩家', '유저': '玩家',
+  '캐릭터': '角色', '직업': '职业', '각성': '觉醒', '패시브': '被动', '액티브': '主动',
+  '오브젝트': '对象', '모션': '动作', '애니메이션': '动画', '사운드': '音效',
+  '효과': '效果', '이름': '名称', '설명': '说明', '참고': '参考', '확인': '确认',
+  '테스트': '测试', '임시': '临时', '버그': 'BUG', '오류': '错误',
+  '미완성': '未完成', '미구현': '未实现', '사용': '使用', '미사용': '未使用',
+  '고정': '固定', '랜덤': '随机', '증가': '增加', '감소': '减少', '변환': '转换',
+  '흡수': '吸收', '반사': '反射', '충격': '冲击', '회전': '旋转', '점프': '跳跃',
+  '사망': '死亡', '부활': '复活', '전환': '切换', '해금': '解锁', '조건': '条件',
+  '경험치': '经验值', '골드': '金币', '화염': '火焰', '얼음': '冰', '번개': '闪电',
+  '암흑': '暗属性', '크기': '大小', '각도': '角度', '방향': '方向',
+  '위치': '位置', '좌표': '坐标', '색상': '颜色',
+};
+const KO_CN_TERM_LIST = Object.entries(KO_CN_TERMS).sort((a, b) => b[0].length - a[0].length);
+function koCommentCn(comment) {
+  const body = comment.replace(/^\/\/\s*/, '').trim();
+  if (!body || !/[\uac00-\ud7a3]/.test(body)) return '';
+  let out = body;
+  for (const [ko, cn] of KO_CN_PHRASES) if (out.includes(ko)) out = out.split(ko).join(cn);
+  for (const [ko, cn] of KO_CN_TERM_LIST) out = out.split(ko).join(cn);
+  return out === body ? '' : out;
+}
+
 // PVF 脚本语法高亮：行号 + [标签]红 + `字符串`绿 + 数字蓝 + //注释灰 + <表::键>紫
-function highlightPVF(content, cnMap, refMap) {
+// translateKo=true 时给行尾韩文注释追加中文旁注（仅文本页，编辑页保持原文以对齐光标）
+function highlightPVF(content, cnMap, refMap, translateKo = false) {
   const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   // 关键：去掉 \r。PVF 脚本是 CRLF，\r 在 pre 渲染下会造成空行/内容错位
   const lines = content.replace(/\r/g, '').split('\n');
@@ -1099,7 +1163,13 @@ function highlightPVF(content, cnMap, refMap) {
         h += ` <span class="cn-inline">→ ${esc(cnMap[m.group(2)])}</span>`;
       }
     }
-    if (comment) h += `<span class="s-comment">${esc(comment)}</span>`;
+    if (comment) {
+      h += `<span class="s-comment">${esc(comment)}</span>`;
+      if (translateKo) {
+        const koCn = koCommentCn(comment);
+        if (koCn) h += `<span class="s-ko-cn">→ ${esc(koCn)}</span>`;
+      }
+    }
     return no + h;
   });
   return out.join('\n');

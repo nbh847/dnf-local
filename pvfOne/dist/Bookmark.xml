@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- pvfOne 书签：可直接编辑本文件，或在软件「书签管理器」里编辑。
+     Folder = 分栏/目录（可嵌套），Bookmark = 书签，path = PVF 内文件路径。 -->
+<Bookmarks>
+  <Folder name="各职业技能树">
+    <Bookmark name="女格斗" path="clientonly/skilltree/fighter_sp.co" />
+    <Bookmark name="男格斗" path="clientonly/skilltree/atfighter_sp.co" />
+    <Bookmark name="女槍手" path="clientonly/skilltree/atgunner_sp.co" />
+    <Bookmark name="男槍手" path="clientonly/skilltree/gunner_sp.co" />
+    <Bookmark name="女法师" path="clientonly/skilltree/mage_sp.co" />
+    <Bookmark name="男法师" path="clientonly/skilltree/atmage_sp.co" />
+    <Bookmark name="聖職者" path="clientonly/skilltree/priest_sp.co" />
+    <Bookmark name="鬼劍士" path="clientonly/skilltree/swordman_sp.co" />
+    <Bookmark name="暗夜使者" path="clientonly/skilltree/thief_sp.co" />
+  </Folder>
+  <Folder name="各职业技能列表">
+    <Bookmark name="女格斗" path="skill/fighterskill.lst" />
+    <Bookmark name="男格斗" path="skill/atfighterskill.lst" />
+    <Bookmark name="女槍手" path="skill/atgunnerskill.lst" />
+    <Bookmark name="男槍手" path="skill/gunnerskill.lst" />
+    <Bookmark name="女法师" path="skill/mageskill.lst" />
+    <Bookmark name="男法师" path="skill/atmageskill.lst" />
+    <Bookmark name="聖職者" path="skill/priestskill.lst" />
+    <Bookmark name="鬼劍士" path="skill/swordmanskill.lst" />
+    <Bookmark name="暗夜使者" path="skill/thiefskill.lst" />
+  </Folder>
+  <Folder name="掉落文件">
+    <Bookmark name="全局掉率" path="etc/itemdropinfo_monseter.etc" />
+    <Bookmark name="深渊掉落" path="etc/itemdropinfo_monster_hell.etc" />
+    <Bookmark name="独立掉落" path="etc/independent_drop.etc" />
+    <Bookmark name="翻牌掉落" path="etc/itemdropinfo_clearreward.etc" />
+    <Bookmark name="金币掉落" path="etc/itemdropinfo_common.etc" />
+    <Bookmark name="怪物掉落物品" path="etc/worlddrop.etc" />
+  </Folder>
+  <Bookmark name="宠物列表" path="creature/creature.lst" />
+  <Bookmark name="副本列表" path="dungeon/dungeon.lst" />
+  <Bookmark name="地图列表" path="map/map.lst" />
+  <Bookmark name="装备列表" path="equipment/equipment.lst" />
+  <Bookmark name="商城文件" path="etc/newcashshop.etc" />
+  <Bookmark name="APD列表" path="appendage/appendage.lst" />
+  <Bookmark name="APC列表" path="aicharacter/aicharacter.lst" />
+  <Bookmark name="活动描述" path="event/event.kor.str" />
+  <Bookmark name="NPC商店列表" path="itemshop/itemshop.lst" />
+  <Bookmark name="NPC列表" path="npc/npc.lst" />
+  <Bookmark name="任务列表" path="n_quest/quest.lst" />
+  <Bookmark name="OBJ列表" path="passiveobject/passiveobject.lst" />
+  <Bookmark name="消耗品列表" path="stackable/stackable.lst" />
+  <Bookmark name="城镇列表" path="town/town.lst" />
+  <Bookmark name="副本接口列表" path="worldmap/worldmap.lst" />
+</Bookmarks>

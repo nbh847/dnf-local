@@ -140,8 +140,8 @@ class TestWebUIAssets(unittest.TestCase):
             self.assertIn(cls, text)
         self.assertIn("v.className = hexMode ? 'hex' : 'syntax'", text)
         # pvfUtility 样式：引用 <表::键> 解析为 →中文
-        self.assertIn('function highlightPVF(content, cnMap, refMap)', text)
-        self.assertIn("getElementById('edit-highlight').innerHTML = highlightPVF(r.content, r.cn_map, r.ref_map)", text)
+        self.assertIn('function highlightPVF(content, cnMap, refMap, translateKo = false)', text)
+        self.assertIn("getElementById('edit-highlight').innerHTML = highlightPVF(r.content, r.cn_map, r.ref_map, true)", text)
         # 文本页与编辑页共用同一容器（code-view 已删除）
         self.assertNotIn('id="code-view"', text)
         self.assertIn('→', text)
@@ -153,7 +153,7 @@ class TestWebUIAssets(unittest.TestCase):
         self.assertIn('r.cn_map', text)
         self.assertIn('cn-inline', text)
         self.assertIn('cnMap', text)
-        self.assertIn('highlightPVF(r.content, r.cn_map, r.ref_map)', text)
+        self.assertIn('highlightPVF(r.content, r.cn_map, r.ref_map, true)', text)
 
     def test_welcome_layout(self):
         # 欢迎页：产品名弱化到顶部一行，「最近打开」为主角
