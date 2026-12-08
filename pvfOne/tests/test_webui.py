@@ -96,6 +96,11 @@ class TestWebUIAssets(unittest.TestCase):
         # 行号只有一套：独立列隐藏，用高亮层自带的 .ln；textarea 左留白对齐
         self.assertIn('#edit-lines { display: none; }', text)
         self.assertIn('padding-left: 60px', text)
+        # 编辑按钮在文本/HEX 标签栏里（近），取消无二次确认
+        tabs_start = text.index('class="viewer-tabs"')
+        self.assertLess(text.index('id="tab-edit"'), text.index('id="edit-hint"'))
+        self.assertGreater(text.index('id="tab-edit"'), tabs_start)
+        self.assertNotIn('confirm(', text)
 
     def test_syntax_highlight(self):
         # PVF 脚本语法高亮：行号 + 标签/字符串/数字/注释/引用着色（仿 pvfUtility）

@@ -188,8 +188,6 @@
     padding: 12px 18px; background: var(--bg-2); border-bottom: 1px solid var(--border);
   }
   .content-title { font-size: 14px; font-weight: 600; color: var(--text); word-break: break-all; }
-  .content-head { position: relative; }
-  .content-actions { position: absolute; right: 16px; top: 12px; display: flex; gap: 6px; }
   .content-meta { color: var(--text-dim); font-size: 11px; margin-top: 5px; display: flex; gap: 14px; flex-wrap: wrap; }
   .content-meta b { color: var(--accent-2); font-weight: 500; }
   .viewer-tabs { display: flex; gap: 4px; padding: 8px 18px 0; background: var(--bg-2); }
@@ -411,15 +409,13 @@
       <div class="content-head">
         <div class="content-title" id="content-title">未选择文件</div>
         <div class="content-meta" id="content-meta"></div>
-        <div class="content-actions">
-          <button class="btn" id="tab-edit">编辑</button>
-          <button class="btn primary" id="tab-save" style="display:none">保存编辑</button>
-          <button class="btn" id="tab-cancel" style="display:none">取消</button>
-        </div>
       </div>
       <div class="viewer-tabs">
         <button class="btn active" id="tab-text">文本</button>
         <button class="btn" id="tab-hex">HEX</button>
+        <button class="btn" id="tab-edit">编辑</button>
+        <button class="btn primary" id="tab-save" style="display:none">保存编辑</button>
+        <button class="btn" id="tab-cancel" style="display:none">取消</button>
         <span class="edit-hint" id="edit-hint" style="display:none">只能改字符、不能改长度 · <span id="edit-count"></span> · 保存后用「文件→另存为」生成新 PVF</span>
       </div>
       <div id="viewer">
@@ -1030,8 +1026,6 @@ function enterEdit() {
 }
 function exitEdit() {
   if (!editing) return;
-  const ta = document.getElementById('code-editor');
-  if (ta && ta.value !== editOriginal && !confirm('有未保存的修改，确定放弃？')) return;
   editing = false;
   setEditUI(false);
   if (currentPath) openFile(currentPath);
