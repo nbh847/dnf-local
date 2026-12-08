@@ -80,16 +80,25 @@ class TestWebUIAssets(unittest.TestCase):
         self.assertIn('enc-current', text)
         self.assertIn("markCurrentEncoding();  // 初始化标记默认编码", text)
 
+    def test_text_editor(self):
+        # 文本编辑（pvfUtility 内部编辑器）：编辑/保存/取消按钮 + textarea + write API
+        text = INDEX.read_text(encoding='utf-8')
+        for token in ['id="tab-edit"', 'id="tab-save"', 'id="tab-cancel"',
+                      'id="code-editor"', 'id="code-view"',
+                      'function enterEdit', 'function exitEdit', 'function saveEdit',
+                      "api('/write', 'POST'", 'window.__lastContent']:
+            self.assertIn(token, text)
+
     def test_syntax_highlight(self):
         # PVF 脚本语法高亮：行号 + 标签/字符串/数字/注释/引用着色（仿 pvfUtility）
         text = INDEX.read_text(encoding='utf-8')
         self.assertIn('function highlightPVF', text)
         for cls in ['s-tag', 's-str', 's-num', 's-comment', 's-ref', 'ln']:
             self.assertIn(cls, text)
-        self.assertIn("v.className = 'syntax'", text)
+        self.assertIn("v.className = hexMode ? 'hex' : 'syntax'", text)
         # pvfUtility 样式：引用 <表::键> 解析为 →中文
         self.assertIn('function highlightPVF(content, cnMap, refMap)', text)
-        self.assertIn("v.innerHTML = highlightPVF(r.content, r.cn_map, r.ref_map)", text)
+        self.assertIn("getElementById('code-view').innerHTML = highlightPVF(r.content, r.cn_map, r.ref_map)", text)
         self.assertIn('→', text)
 
     def test_cn_inline_render(self):
@@ -259,6 +268,9 @@ class TestWebUIApiCORS(unittest.TestCase):
         # 显式指定编码仍生效
         self.assertIn('后跳', api.decode_bytes(chn, 'gbk'))
         self.assertIn('백스텝', api.decode_bytes(kor, 'cp949'))
+        # detect_encoding 返回实际编码，供编辑器保存时回写
+        self.assertEqual(api.detect_encoding(chn), 'gbk')
+        self.assertEqual(api.detect_encoding(kor), 'cp949')
 
     def test_skillname_cn_map(self):
         # skillname0.lst 读取时附韩文→中文映射，前端用来在旁显示中文

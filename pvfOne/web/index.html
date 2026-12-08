@@ -192,6 +192,14 @@
   .content-meta b { color: var(--accent-2); font-weight: 500; }
   .viewer-tabs { display: flex; gap: 4px; padding: 8px 18px 0; background: var(--bg-2); }
   .viewer-tabs .btn { padding: 5px 12px; font-size: 11px; }
+  .edit-hint { color: var(--orange); font-size: 11px; margin-left: 10px; align-self: center; }
+  #viewer.editing { padding: 10px 12px; }
+  #code-editor {
+    width: 100%; height: 100%; resize: none; border: none; outline: none;
+    background: var(--bg); color: var(--text);
+    font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 20px;
+    white-space: pre; tab-size: 4;
+  }
   #viewer {
     flex: 1; overflow: auto; padding: 0; background: var(--bg);
     font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 20px;
@@ -389,9 +397,15 @@
       <div class="viewer-tabs">
         <button class="btn active" id="tab-text">文本</button>
         <button class="btn" id="tab-hex">HEX</button>
+        <button class="btn" id="tab-edit">编辑</button>
+        <button class="btn primary" id="tab-save" style="display:none">保存编辑</button>
+        <button class="btn" id="tab-cancel" style="display:none">取消</button>
+        <span class="edit-hint" id="edit-hint" style="display:none">只能改字符、不能改长度（PVF 定点写回要求）· <span id="edit-count"></span> · 保存后用「文件→另存为」生成新 PVF</span>
       </div>
       <div id="viewer">
-        <div class="welcome">
+        <div id="code-view"></div>
+        <textarea id="code-editor" spellcheck="false" style="display:none"></textarea>
+        <div class="welcome" id="welcome-view">
           <div class="welcome-brand">
             <span class="wb-logo">◈</span>
             <span class="wb-title">pvfOne</span>
@@ -724,6 +738,11 @@ async function openFile(path) {
   const enc = (document.getElementById('encoding') || {}).value || 'auto';
   const r = await api('/file?path=' + encodeURIComponent(path) + '&encoding=' + encodeURIComponent(enc) + '&max_bytes=65536');
   if (r.error) { toast('读取失败: ' + r.error); return; }
+  window.__lastContent = r.content;  // 供编辑模式使用（原始解码文本）
+  window.__lastEncoding = r.encoding_used || enc;  // 实际解码编码，保存时回写用
+  // 退出编辑后恢复视图（openFile 会重建内容）
+  const ta = document.getElementById('code-editor');
+  if (ta) ta.style.display = 'none';
   const name = path.split('/').pop();
   document.getElementById('content-title').textContent = name;
   const truncTip = r.truncated ? `<span style="color:var(--orange)">已截断，仅显示前 64KB（完整内容请用「导出文件」）</span>` : '';
@@ -741,12 +760,15 @@ async function openFile(path) {
       for (let j=0;j<16;j++) { const b=bin.charCodeAt(i+j); if (!isNaN(b)) {hex+=b.toString(16).padStart(2,'0').toUpperCase()+' '; asc+=(b>=32&&b<127)?String.fromCharCode(b):'.';} }
       lines.push(i.toString(16).padStart(8,'0').toUpperCase()+'  '+hex.padEnd(47,' ')+' '+asc);
     }
-    v.textContent = lines.join('\n');
+    document.getElementById('code-view').textContent = lines.join('\n');
   } else {
     // PVF 脚本语法高亮（行号 + 标签/字符串/数字/注释着色），skillname 中文旁注
-    v.className = 'syntax';
-    v.innerHTML = highlightPVF(r.content, r.cn_map, r.ref_map);
+    document.getElementById('code-view').innerHTML = highlightPVF(r.content, r.cn_map, r.ref_map);
   }
+  v.className = hexMode ? 'hex' : 'syntax';
+  const wc = document.getElementById('welcome-view');
+  if (wc) wc.style.display = 'none';
+  document.getElementById('code-view').style.display = '';
 }
 
 // PVF 脚本语法高亮：行号 + [标签]红 + `字符串`绿 + 数字蓝 + //注释灰 + <表::键>紫
@@ -879,6 +901,9 @@ document.getElementById('type-filter').onchange = e => {
 };
 document.getElementById('tab-text').onclick = () => setView(false);
 document.getElementById('tab-hex').onclick = () => setView(true);
+document.getElementById('tab-edit').onclick = enterEdit;
+document.getElementById('tab-save').onclick = saveEdit;
+document.getElementById('tab-cancel').onclick = exitEdit;
 
 // ===== 菜单功能函数 =====
 async function saveAs() {
@@ -920,9 +945,73 @@ function copyPath() {
 }
 function setView(hex) {
   hexMode = hex;
+  exitEditUI();
   document.getElementById('tab-text').classList.toggle('active', !hex);
   document.getElementById('tab-hex').classList.toggle('active', hex);
   if (currentPath) openFile(currentPath);
+}
+
+// ---- 文本编辑（pvfUtility 内部编辑器）----
+let editing = false;
+let editOriginal = '';
+function enterEdit() {
+  if (!currentPath || window.__lastContent === undefined) { toast('请先打开一个文本文件'); return; }
+  editing = true;
+  editOriginal = window.__lastContent;
+  const v = document.getElementById('viewer');
+  v.className = 'editing';
+  document.getElementById('code-view').style.display = 'none';
+  const wc = document.getElementById('welcome-view');
+  if (wc) wc.style.display = 'none';
+  const ta = document.getElementById('code-editor');
+  ta.value = editOriginal;
+  ta.style.display = 'block';
+  const updCount = () => {
+    const el = document.getElementById('edit-count');
+    if (el) {
+      const same = ta.value.length === editOriginal.length;
+      el.innerHTML = `字符 <b style="color:${same?'var(--green)':'var(--red)'}">${ta.value.length}</b> / ${editOriginal.length}`;
+    }
+  };
+  ta.oninput = updCount;
+  updCount();
+  setEditUI(true);
+  ta.focus();
+  ta.setSelectionRange(0, 0);
+  ta.scrollTop = 0;
+  toast('编辑模式：只能改字符不能改长度，改完点「保存编辑」');
+}
+function exitEdit() {
+  if (!editing) return;
+  const ta = document.getElementById('code-editor');
+  if (ta && ta.value !== editOriginal && !confirm('有未保存的修改，确定放弃？')) return;
+  editing = false;
+  setEditUI(false);
+  if (currentPath) openFile(currentPath);
+}
+function exitEditUI() {
+  editing = false;
+  setEditUI(false);
+}
+function setEditUI(on) {
+  document.getElementById('tab-edit').style.display = on ? 'none' : '';
+  document.getElementById('tab-save').style.display = on ? '' : 'none';
+  document.getElementById('tab-cancel').style.display = on ? '' : 'none';
+  document.getElementById('edit-hint').style.display = on ? '' : 'none';
+  document.getElementById('tab-text').classList.toggle('active', !on && !hexMode);
+  document.getElementById('tab-hex').classList.toggle('active', !on && hexMode);
+}
+async function saveEdit() {
+  if (!editing || !currentPath) return;
+  const ta = document.getElementById('code-editor');
+  const content = ta.value;
+  const enc = (document.getElementById('encoding') || {}).value || 'auto';
+  const r = await api('/write', 'POST', {path: currentPath, content, encoding: window.__lastEncoding || enc});
+  if (r.error) { toast('保存失败: ' + r.error); return; }
+  editing = false;
+  setEditUI(false);
+  toast('已写入内存会话，请用「文件→另存为」生成新 PVF');
+  await openFile(currentPath);
 }
 function collapseAll() {
   let n = 0;

@@ -76,25 +76,29 @@ def _json(obj, status=200):
     return json.dumps(obj, ensure_ascii=False).encode('utf-8'), status
 
 
-def decode_bytes(raw: bytes, enc: str) -> str:
-    """按编码解码；enc='auto' 时智能检测中/韩编码。"""
-    if enc != 'auto':
-        return raw.decode(enc, 'replace')
+def detect_encoding(raw: bytes) -> str:
+    """智能检测中/韩编码，返回实际编码名。"""
     sample = raw[:8192]
     try:
         gbk = sample.decode('gbk')
     except UnicodeDecodeError:
-        return raw.decode('cp949', 'replace')
+        return 'cp949'
     try:
         kor = sample.decode('cp949')
     except UnicodeDecodeError:
-        return raw.decode('gbk', 'replace')
+        return 'gbk'
     cjk = lambda s: sum(1 for c in s if '\u4e00' <= c <= '\u9fff')
-    hangul = sum(1 for c in kor if '\uac00' <= c <= '\ud7af')  # 韩文音节
-    # cp949 解出韩文音节 -> 真韩文文本；否则 GBK 解出汉字 -> 中文
+    hangul = sum(1 for c in kor if '\uac00' <= c <= '\ud7af')
     if hangul > 0 and cjk(gbk) <= hangul:
-        return raw.decode('cp949', 'replace')
-    return raw.decode('gbk' if cjk(gbk) > 0 else 'cp949', 'replace')
+        return 'cp949'
+    return 'gbk' if cjk(gbk) > 0 else 'cp949'
+
+
+def decode_bytes(raw: bytes, enc: str) -> str:
+    """按编码解码；enc='auto' 时智能检测中/韩编码。"""
+    if enc != 'auto':
+        return raw.decode(enc, 'replace')
+    return raw.decode(detect_encoding(raw), 'replace')
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -185,7 +189,7 @@ class Handler(BaseHTTPRequestHandler):
                                        'base64': base64.b64encode(shown).decode('ascii')})
                 result = {'path': target, 'size': len(raw), 'truncated': truncated,
                           'content': decode_bytes(shown, enc),
-                          'encoding_used': enc}
+                          'encoding_used': detect_encoding(shown) if enc == 'auto' else enc}
                 # skillname*.lst：附韩文名→中文名映射，前端在原文旁显示中文（不替代韩文）
                 name = target.rsplit('/', 1)[-1].lower()
                 if name.startswith('skillname') and name.endswith('.lst'):
