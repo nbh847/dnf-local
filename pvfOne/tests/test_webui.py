@@ -93,14 +93,18 @@ class TestWebUIAssets(unittest.TestCase):
                       'highlightPVF(ta.value, window.__editCnMap, window.__editRefMap)',
                       '-webkit-text-fill-color: transparent', 'caret-color: #fff']:
             self.assertIn(token, text)
-        # 行号只有一套：独立列隐藏，用高亮层自带的 .ln；textarea 左留白对齐
-        self.assertIn('#edit-lines { display: none; }', text)
-        self.assertIn('padding-left: 60px', text)
-        # 编辑按钮在文本/HEX 标签栏里（近），取消无二次确认
+        # 行号只有一套：独立列显示，高亮层自带 .ln 隐藏；textarea 小 padding 保证点击精确
+        self.assertIn('#edit-highlight .ln { display: none; }', text)
+        self.assertIn('padding: 0 0 0 10px', text)
+        # 编辑按钮在文本/HEX 标签栏里（近）；保存有二次确认、取消没有
         tabs_start = text.index('class="viewer-tabs"')
         self.assertLess(text.index('id="tab-edit"'), text.index('id="edit-hint"'))
         self.assertGreater(text.index('id="tab-edit"'), tabs_start)
-        self.assertNotIn('confirm(', text)
+        self.assertIn('confirm(', text)
+        save_idx = text.index('async function saveEdit()')
+        cancel_idx = text.index('function exitEdit()')
+        self.assertIn('confirm(', text[save_idx:save_idx+300])
+        self.assertNotIn('confirm(', text[cancel_idx:cancel_idx+180])
 
     def test_syntax_highlight(self):
         # PVF 脚本语法高亮：行号 + 标签/字符串/数字/注释/引用着色（仿 pvfUtility）
