@@ -1,7 +1,8 @@
 """生成 pvfOne 图标（PNG + ICO）。
 
-设计：深蓝圆角方形背景 + 文档图形（带折角）+ 蓝色定位点（呼应"定点修改"）。
-用 4x 超采样绘制后缩小，得到平滑边缘。
+设计：DNF 风格变体——深蓝圆形底 + 金色双层装饰边 + 中心金色「PVF」字样
++ 金色准星定位点（呼应"定点修改"）。参考客户端 DNF.ico 的蓝金配色与奇幻感，
+但做成 pvfOne 自己的标识。用 4x 超采样绘制后缩小，得到平滑边缘。
 """
 
 from pathlib import Path
@@ -52,41 +53,51 @@ def _rewrite_ico_as_bmp(ico_path: Path, img: Image.Image):
     ico_path.write_bytes(out)
 
 
+GOLD = (232, 186, 90, 255)
+GOLD_LIGHT = (255, 220, 140, 255)
+GOLD_DARK = (150, 110, 40, 255)
+NAVY = (16, 26, 58, 255)
+NAVY_LIGHT = (32, 52, 96, 255)
+
+
 def main():
     img = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
     d = ImageDraw.Draw(img)
 
-    # 背景：深蓝圆角方形
-    m = 8 * S
-    rounded_rect(d, (m, m, SIZE - m, SIZE - m), radius=48 * S, fill=(30, 30, 46, 255))
+    c = SIZE // 2
+    # 外圈金边（圆形）
+    d.ellipse((8*S, 8*S, SIZE-8*S, SIZE-8*S), fill=GOLD_DARK)
+    # 深蓝主圆
+    d.ellipse((16*S, 16*S, SIZE-16*S, SIZE-16*S), fill=NAVY)
+    # 内圈细金边
+    d.ellipse((30*S, 30*S, SIZE-30*S, SIZE-30*S), outline=GOLD, width=3*S)
+    # 内层亮蓝环（渐变感）
+    d.ellipse((40*S, 40*S, SIZE-40*S, SIZE-40*S), fill=NAVY_LIGHT)
 
-    # 内边框（淡蓝）
-    m2 = 20 * S
-    d.rounded_rectangle((m2, m2, SIZE - m2, SIZE - m2), radius=36 * S,
-                        outline=(108, 156, 255, 90), width=2 * S)
+    # 顶部/底部装饰：对称的金色小菱形（DNF 那种华丽感）
+    for dy in (26*S, SIZE-34*S):
+        d.polygon([(c, dy), (c+8*S, dy+8*S), (c, dy+16*S), (c-8*S, dy+8*S)], fill=GOLD_LIGHT)
 
-    # 文档主体（白色带折角）
-    x0, y0, x1, y1 = 60 * S, 44 * S, 196 * S, 212 * S
-    fold = 34 * S
-    # 文档轮廓：左上、右上、折角、右下、左下
-    d.polygon([
-        (x0, y0), (x1 - fold, y0), (x1, y0 + fold), (x1, y1), (x0, y1)
-    ], fill=(228, 228, 240, 255))
-    # 折角（深灰蓝）
-    d.polygon([
-        (x1 - fold, y0), (x1 - fold, y0 + fold), (x1, y0 + fold)
-    ], fill=(140, 140, 170, 255))
+    # 中心「PVF」金色字样（衬线粗体，有奇幻感）
+    from PIL import ImageFont
+    font_path = r'C:\Windows\Fonts\georgiab.ttf'
+    font = ImageFont.truetype(font_path, 78 * S)
+    text = 'PVF'
+    box = d.textbbox((0, 0), text, font=font)
+    tw, th = box[2] - box[0], box[3] - box[1]
+    tx, ty = c - tw // 2, int(c - th // 2 - 8*S)
+    # 描边（深色）再填金
+    d.text((tx, ty), text, font=font, fill=GOLD_DARK,
+           stroke_width=5*S, stroke_fill=GOLD_DARK)
+    d.text((tx, ty), text, font=font, fill=GOLD_LIGHT)
 
-    # 文档内的文本行（深灰）
-    for i, yy in enumerate([96, 122, 148]):
-        d.rounded_rectangle((x0 + 18*S, yy*S, x1 - 24*S - i*10*S, (yy + 7)*S),
-                            radius=3*S, fill=(120, 120, 150, 255))
-
-    # 蓝色定位标记（圆环 + 中心点）覆盖在文档右下
-    cx, cy, r = 168*S, 170*S, 30*S
-    d.ellipse((cx-r, cy-r, cx+r, cy+r), fill=(108, 156, 255, 255),
-              outline=(255, 255, 255, 255), width=5*S)
-    d.ellipse((cx-8*S, cy-8*S, cx+8*S, cy+8*S), fill=(255, 255, 255, 255))
+    # 准星定位标记（金色十字 + 中心圆环）覆盖在文字下方，呼应"定点修改"
+    qy = int(c + 58*S)
+    d.ellipse((c-22*S, qy-22*S, c+22*S, qy+22*S), outline=GOLD, width=4*S)
+    d.ellipse((c-6*S, qy-6*S, c+6*S, qy+6*S), fill=GOLD_LIGHT)
+    for dx in (-34*S, 34*S):
+        d.line((c+dx, qy, c+dx//2, qy), fill=GOLD, width=3*S)
+    d.line((c, qy-34*S, c, qy-22*S), fill=GOLD, width=3*S)
 
     # 缩小到 256 并锐化
     img = img.resize((256, 256), Image.LANCZOS)
