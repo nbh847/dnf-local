@@ -160,6 +160,80 @@ class PVFFile:
             return raw.decode('cp949', 'replace')
         return raw.decode('gbk' if cjk(gbk) > 0 else 'cp949', 'replace')
 
+    def skill_cn_map(self) -> dict[str, str]:
+        """建立「韩文技能名 → 中文技能名」映射（skillname*.lst 用）。
+
+        映射链（已实证）：
+          skillname*.lst 的韩文名
+          → 各职业 *skill.lst 的行尾注释（同韩文名）
+          → 该行 .skl 路径的 [name] <表号::字符串键>
+          → string.lst 表号对应的 .chn.str（GBK）里查到的中文名
+
+        结果缓存在实例上，首次约 1 秒。
+        """
+        if hasattr(self, '_skill_cn_map'):
+            return self._skill_cn_map
+        import re
+        # 小写路径索引（PVF 内路径大小写不统一）
+        paths = {e.path.lower(): e.path for e in self.entries}
+        # string.lst 表号 -> 字符串表文件
+        tables = {}
+        try:
+            sl = self.read_text('string.lst', 'cp949')
+            for line in sl.splitlines():
+                m = re.match(r'^(\d+)\s+`([^`]+)`', line)
+                if m:
+                    tables[int(m.group(1))] = m.group(2)
+        except Exception:
+            pass
+        cache: dict[int, dict[str, str]] = {}
+
+        def getstr(tbl: int, key: str) -> str | None:
+            if tbl not in cache:
+                f = tables.get(tbl, '')
+                cache[tbl] = {}
+                real = paths.get(f.lower())
+                if real:
+                    try:
+                        raw = self.read_bytes(real)
+                        enc = 'gbk' if '.chn.str' in f.lower() else 'cp949'
+                        for line in raw.decode(enc, 'replace').splitlines():
+                            if '>' in line:
+                                k, v = line.split('>', 1)
+                                cache[tbl][k.strip()] = v.strip()
+                    except Exception:
+                        pass
+            return cache[tbl].get(key)
+
+        mapping: dict[str, str] = {}
+        job_lsts = [e.path for e in self.entries
+                    if e.path.startswith('skill/') and e.path.endswith('skill.lst')
+                    and not e.path.endswith('list.lst')]
+        for jf in job_lsts:
+            try:
+                txt = self.read_bytes(jf).decode('cp949', 'replace')
+            except Exception:
+                continue
+            for line in txt.splitlines():
+                m = re.match(r'^\d+\s+`([^`]+)`\s*(?://\s*(.*))?$', line.strip())
+                if not m:
+                    continue
+                skl, kor = m.group(1), (m.group(2) or '').strip()
+                real = paths.get(('skill/' + skl).lower())
+                if not real or not kor:
+                    continue
+                try:
+                    st = self.read_bytes(real).decode('cp949', 'replace')
+                except Exception:
+                    continue
+                nm = re.search(r'\[name\]\s*<\s*(\d+)::([^>]+)>', st)
+                if nm:
+                    cn = getstr(int(nm.group(1)), nm.group(2))
+                    if cn:
+                        mapping.setdefault(kor, cn)
+        self._skill_cn_map = mapping
+        return mapping
+
     # 文本类扩展名：内容搜索默认只搜这些，避免遍历 22 万个二进制块（慢）
     TEXT_EXTS = {'.etc', '.lst', '.txt', '.tbl', '.str', '.nut', '.cfg', '.ini',
                  '.chn', '.kor', '.jpn', '.def', '.xml', '.list', '.log'}

@@ -82,6 +82,13 @@ class TestPVFFile(unittest.TestCase):
         self.assertIn('[drop prob count]', txt)
         self.assertIn('924300', txt)
 
+    def test_skill_cn_map(self):
+        # 韩文技能名 → 中文名映射链（skillname*.lst 用）
+        m = self.pvf.skill_cn_map()
+        self.assertGreater(len(m), 500)
+        self.assertEqual(m.get('가드'), '格挡')
+        self.assertEqual(m.get('고어 크로스'), '十字斩')
+
     def test_search_content(self):
         # 搜唯一数字串，应精确命中目标文件
         res = self.pvf.search_content('924300', prefix='etc/', limit=10)

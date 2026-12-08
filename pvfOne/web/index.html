@@ -198,6 +198,22 @@
     word-break: break-all; color: var(--text);
   }
   #viewer.hex { white-space: pre; color: var(--green); }
+  /* PVF 脚本语法高亮（仿 pvfUtility） */
+  #viewer.syntax { white-space: pre; line-height: 1.7; }
+  .ln { color: #5a5a75; user-select: none; display: inline-block; width: 4.5em; }
+  .s-tag { color: #ff7b8a; }      /* [标签] 红 */
+  .s-str { color: #6ddba0; }      /* `字符串` 绿 */
+  .s-num { color: #8ab4ff; }      /* 数字 蓝 */
+  .s-ref { color: #c9a0ff; }      /* <表::键> 紫 */
+  .s-comment { color: #6f6f8a; font-style: italic; }  /* //注释 灰 */
+  /* skillname*.lst：韩文原文 + 旁边中文名（不同样式，不替代原文） */
+  #viewer.with-cn { line-height: 1.9; }
+  .cn-orig { color: var(--text); }
+  .cn-inline {
+    color: var(--green); background: rgba(109,219,160,.10);
+    padding: 1px 7px; border-radius: 4px; margin: 0 4px; font-size: 11px;
+  }
+  .cn-plain { color: var(--text-dim); }
   .empty-state { color: var(--text-dim); text-align: center; margin-top: 30vh; font-size: 14px; line-height: 2; }
   .empty-state .big { font-size: 40px; opacity: .3; display: block; margin-bottom: 10px; }
   /* 欢迎页：最近打开为主角，产品名弱化到顶部一行 */
@@ -723,8 +739,47 @@ async function openFile(path) {
     }
     v.textContent = lines.join('\n');
   } else {
-    v.textContent = r.content;
+    // PVF 脚本语法高亮（行号 + 标签/字符串/数字/注释着色），skillname 中文旁注
+    v.className = 'syntax';
+    v.innerHTML = highlightPVF(r.content, r.cn_map);
   }
+}
+
+// PVF 脚本语法高亮：行号 + [标签]红 + `字符串`绿 + 数字蓝 + //注释灰 + <表::键>紫
+function highlightPVF(content, cnMap) {
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  const lines = content.split('\n');
+  const out = lines.map((line, i) => {
+    const no = `<span class="ln">${String(i+1).padStart(4,' ')}</span>`;
+    // 提取行尾注释
+    let code = line, comment = '';
+    const ci = line.indexOf('//');
+    if (ci >= 0) { code = line.slice(0, ci); comment = line.slice(ci); }
+    // 按 token 切分：字符串 > 引用 > 标签 > 数字，避免嵌套规则互相干扰
+    let h = '';
+    const token = /(`[^`]*`)|(<\d+::[^>]*>)|(\[[^\]]+\])/g;
+    let last = 0, m;
+    const plain = s => s.replace(/(^|[\s=\->\(,])(-?\d+(?:\.\d+)?)(?=[\s,\)]|$)/g,
+                                 '$1<span class="s-num">$2</span>');
+    while ((m = token.exec(code)) !== null) {
+      h += plain(esc(code.slice(last, m.index)));
+      if (m[1]) h += '<span class="s-str">' + esc(m[1]) + '</span>';
+      else if (m[2]) h += '<span class="s-ref">' + esc(m[2]) + '</span>';
+      else if (m[3]) h += '<span class="s-tag">' + esc(m[3]) + '</span>';
+      last = m.index + m[0].length;
+    }
+    h += plain(esc(code.slice(last)));
+    // skillname 中文旁注：在已高亮的 `韩文` 后插入中文（用原始行匹配）
+    if (cnMap) {
+      const m = line.match(/^(`(.+?)`\s*\d+)/);
+      if (m && cnMap[m.group(2)]) {
+        h += ` <span class="cn-inline">→ ${esc(cnMap[m.group(2)])}</span>`;
+      }
+    }
+    if (comment) h += `<span class="s-comment">${esc(comment)}</span>`;
+    return no + h;
+  });
+  return out.join('\n');
 }
 async function hexView(path) {
   const r = await api('/file?path=' + encodeURIComponent(path) + '&base64=1');

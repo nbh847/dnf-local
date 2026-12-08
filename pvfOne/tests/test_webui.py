@@ -80,6 +80,24 @@ class TestWebUIAssets(unittest.TestCase):
         self.assertIn('enc-current', text)
         self.assertIn("markCurrentEncoding();  // 初始化标记默认编码", text)
 
+    def test_syntax_highlight(self):
+        # PVF 脚本语法高亮：行号 + 标签/字符串/数字/注释/引用着色（仿 pvfUtility）
+        text = INDEX.read_text(encoding='utf-8')
+        self.assertIn('function highlightPVF', text)
+        for cls in ['s-tag', 's-str', 's-num', 's-comment', 's-ref', 'ln']:
+            self.assertIn(cls, text)
+        self.assertIn("v.innerHTML = highlightPVF(r.content, r.cn_map)", text)
+        self.assertIn("v.className = 'syntax'", text)
+
+    def test_cn_inline_render(self):
+        # skillname 中文旁显示：韩文原文保留 + cn-inline 样式中文，不替代
+        # （统一由 highlightPVF 渲染，保留原文 + 旁注）
+        text = INDEX.read_text(encoding='utf-8')
+        self.assertIn('r.cn_map', text)
+        self.assertIn('cn-inline', text)
+        self.assertIn('cnMap', text)
+        self.assertIn('highlightPVF(r.content, r.cn_map)', text)
+
     def test_welcome_layout(self):
         # 欢迎页：产品名弱化到顶部一行，「最近打开」为主角
         text = INDEX.read_text(encoding='utf-8')
@@ -238,6 +256,20 @@ class TestWebUIApiCORS(unittest.TestCase):
         # 显式指定编码仍生效
         self.assertIn('后跳', api.decode_bytes(chn, 'gbk'))
         self.assertIn('백스텝', api.decode_bytes(kor, 'cp949'))
+
+    def test_skillname_cn_map(self):
+        # skillname0.lst 读取时附韩文→中文映射，前端用来在旁显示中文
+        def post(p, o):
+            req = urllib.request.Request(self.base + p, method='POST',
+                data=json.dumps(o).encode(), headers={'Content-Type':'application/json'})
+            return json.loads(urllib.request.urlopen(req, timeout=30).read().decode())
+        post('/api/open', {'path': str(SAMPLE_PVF)})
+        r = json.loads(urllib.request.urlopen(
+            self.base + '/api/file?path=skillname0.lst', timeout=30).read().decode())
+        m = r.get('cn_map', {})
+        self.assertIn('가드', m)
+        self.assertEqual(m['가드'], '格挡')
+        self.assertIn('`가드`', r['content'])  # 韩文原文仍在
 
     def test_file_max_bytes(self):
         def post(p, o):

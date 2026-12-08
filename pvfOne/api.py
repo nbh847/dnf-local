@@ -183,9 +183,25 @@ class Handler(BaseHTTPRequestHandler):
                 if b64:
                     return self._send({'path': target, 'size': len(raw), 'truncated': truncated,
                                        'base64': base64.b64encode(shown).decode('ascii')})
-                return self._send({'path': target, 'size': len(raw), 'truncated': truncated,
-                                   'content': decode_bytes(shown, enc),
-                                   'encoding_used': enc})
+                result = {'path': target, 'size': len(raw), 'truncated': truncated,
+                          'content': decode_bytes(shown, enc),
+                          'encoding_used': enc}
+                # skillname*.lst：附韩文名→中文名映射，前端在原文旁显示中文（不替代韩文）
+                name = target.rsplit('/', 1)[-1].lower()
+                if name.startswith('skillname') and name.endswith('.lst'):
+                    try:
+                        import re
+                        full_map = p.skill_cn_map()
+                        content = result['content']
+                        cn_map = {}
+                        for line in content.splitlines():
+                            m = re.match(r'`(.+?)`', line.strip())
+                            if m and m.group(1) in full_map:
+                                cn_map[m.group(1)] = full_map[m.group(1)]
+                        result['cn_map'] = cn_map
+                    except Exception:
+                        pass
+                return self._send(result)
             except Exception as e:
                 return self._send({'error': str(e)}, 404)
 
