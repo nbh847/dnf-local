@@ -160,6 +160,57 @@ class PVFFile:
             return raw.decode('cp949', 'replace')
         return raw.decode('gbk' if cjk(gbk) > 0 else 'cp949', 'replace')
 
+    def string_ref_map(self, content: str) -> dict[str, str]:
+        """解析内容里的 `<表号::键>` 字符串引用，返回 {原始引用: 中文文本}。
+
+        pvfUtility 把这类引用显示成 `→ 中文`。表号由 string.lst 映射到
+        .chn.str（GBK 中文）/ .kor.str（cp949 韩文）等字符串表。
+        """
+        import re
+        refs = set(re.findall(r'<\d+::[^>]+>', content))
+        if not refs:
+            return {}
+        # string.lst 表号 -> 文件（优先 chn 中文表）
+        tables: dict[int, str] = {}
+        try:
+            for line in self.read_text('string.lst', 'cp949').splitlines():
+                m = re.match(r'^(\d+)\s+`([^`]+)`', line)
+                if m:
+                    tables[int(m.group(1))] = m.group(2)
+        except Exception:
+            return {}
+        paths = {e.path.lower(): e.path for e in self.entries}
+        cache: dict[int, dict[str, str]] = {}
+
+        def table(tbl: int) -> dict[str, str]:
+            if tbl in cache:
+                return cache[tbl]
+            cache[tbl] = {}
+            f = tables.get(tbl, '')
+            real = paths.get(f.lower())
+            if real:
+                try:
+                    raw = self.read_bytes(real)
+                    enc = 'gbk' if '.chn.str' in f.lower() else 'cp949'
+                    for line in raw.decode(enc, 'replace').splitlines():
+                        if '>' in line:
+                            k, v = line.split('>', 1)
+                            cache[tbl][k.strip()] = v.strip()
+                except Exception:
+                    pass
+            return cache[tbl]
+
+        result: dict[str, str] = {}
+        for ref in refs:
+            m = re.match(r'<(\d+)::([^>]+)>', ref)
+            if not m:
+                continue
+            tbl, key = int(m.group(1)), m.group(2)
+            val = table(tbl).get(key)
+            if val:
+                result[ref] = val
+        return result
+
     def skill_cn_map(self) -> dict[str, str]:
         """建立「韩文技能名 → 中文技能名」映射（skillname*.lst 用）。
 

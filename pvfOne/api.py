@@ -201,6 +201,11 @@ class Handler(BaseHTTPRequestHandler):
                         result['cn_map'] = cn_map
                     except Exception:
                         pass
+                # 脚本文件里的 <表号::键> 字符串引用 → 中文显示（pvfUtility 的 → 效果）
+                try:
+                    result['ref_map'] = p.string_ref_map(result['content'])
+                except Exception:
+                    pass
                 return self._send(result)
             except Exception as e:
                 return self._send({'error': str(e)}, 404)

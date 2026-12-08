@@ -86,8 +86,11 @@ class TestWebUIAssets(unittest.TestCase):
         self.assertIn('function highlightPVF', text)
         for cls in ['s-tag', 's-str', 's-num', 's-comment', 's-ref', 'ln']:
             self.assertIn(cls, text)
-        self.assertIn("v.innerHTML = highlightPVF(r.content, r.cn_map)", text)
         self.assertIn("v.className = 'syntax'", text)
+        # pvfUtility 样式：引用 <表::键> 解析为 →中文
+        self.assertIn('function highlightPVF(content, cnMap, refMap)', text)
+        self.assertIn("v.innerHTML = highlightPVF(r.content, r.cn_map, r.ref_map)", text)
+        self.assertIn('→', text)
 
     def test_cn_inline_render(self):
         # skillname 中文旁显示：韩文原文保留 + cn-inline 样式中文，不替代
@@ -96,7 +99,7 @@ class TestWebUIAssets(unittest.TestCase):
         self.assertIn('r.cn_map', text)
         self.assertIn('cn-inline', text)
         self.assertIn('cnMap', text)
-        self.assertIn('highlightPVF(r.content, r.cn_map)', text)
+        self.assertIn('highlightPVF(r.content, r.cn_map, r.ref_map)', text)
 
     def test_welcome_layout(self):
         # 欢迎页：产品名弱化到顶部一行，「最近打开」为主角

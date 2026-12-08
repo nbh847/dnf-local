@@ -82,6 +82,13 @@ class TestPVFFile(unittest.TestCase):
         self.assertIn('[drop prob count]', txt)
         self.assertIn('924300', txt)
 
+    def test_string_ref_map(self):
+        # <表::键> 引用解析为中文（pvfUtility 的 → 效果）
+        txt = self.pvf.read_text('character/gunner/atgunner.chr', 'gbk')
+        m = self.pvf.string_ref_map(txt)
+        self.assertEqual(m.get('<0::growtype_name_25>'), '神枪手')
+        self.assertEqual(m.get('<0::growtype_name_30>'), '漫游枪手')
+
     def test_skill_cn_map(self):
         # 韩文技能名 → 中文名映射链（skillname*.lst 用）
         m = self.pvf.skill_cn_map()

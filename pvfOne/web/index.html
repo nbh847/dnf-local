@@ -190,22 +190,26 @@
   .content-title { font-size: 14px; font-weight: 600; color: var(--text); word-break: break-all; }
   .content-meta { color: var(--text-dim); font-size: 11px; margin-top: 5px; display: flex; gap: 14px; flex-wrap: wrap; }
   .content-meta b { color: var(--accent-2); font-weight: 500; }
-  .viewer-tabs { display: flex; gap: 4px; padding: 8px 18px 0; background: var(--bg-2); }
+  .viewer-tabs { display: flex; gap: 4px; padding: 6px 12px 0; background: #e8e8e8; border-bottom: 1px solid #d0d0d0; }
   .viewer-tabs .btn { padding: 5px 12px; font-size: 11px; }
   #viewer {
-    flex: 1; overflow: auto; padding: 16px 18px; background: var(--bg);
-    font-family: var(--mono); font-size: 12px; line-height: 1.6; white-space: pre-wrap;
-    word-break: break-all; color: var(--text);
+    flex: 1; overflow: auto; padding: 0; background: #ffffff;
+    font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 20px;
+    white-space: pre-wrap; word-break: break-all; color: #1a1a1a;
   }
-  #viewer.hex { white-space: pre; color: var(--green); }
-  /* PVF 脚本语法高亮（仿 pvfUtility） */
-  #viewer.syntax { white-space: pre; line-height: 1.7; }
-  .ln { color: #5a5a75; user-select: none; display: inline-block; width: 4.5em; }
-  .s-tag { color: #ff7b8a; }      /* [标签] 红 */
-  .s-str { color: #6ddba0; }      /* `字符串` 绿 */
-  .s-num { color: #8ab4ff; }      /* 数字 蓝 */
-  .s-ref { color: #c9a0ff; }      /* <表::键> 紫 */
-  .s-comment { color: #6f6f8a; font-style: italic; }  /* //注释 灰 */
+  #viewer.hex { white-space: pre; color: #1a1a1a; }
+  /* PVF 脚本语法高亮（仿 pvfUtility：浅色编辑器 + 行号列） */
+  #viewer.syntax { white-space: pre; line-height: 20px; }
+  .ln {
+    color: #888; background: #f2f2f2; user-select: none;
+    display: inline-block; width: 42px; padding-right: 8px; text-align: right;
+    margin-right: 10px; border-right: 1px solid #e5e5e5;
+  }
+  .s-tag { color: #d40000; }
+  .s-str { color: #008000; }
+  .s-num { color: #0000ff; }
+  .s-ref { color: #a0a0a0; }
+  .s-comment { color: #808080; font-style: italic; }
   /* skillname*.lst：韩文原文 + 旁边中文名（不同样式，不替代原文） */
   #viewer.with-cn { line-height: 1.9; }
   .cn-orig { color: var(--text); }
@@ -741,12 +745,12 @@ async function openFile(path) {
   } else {
     // PVF 脚本语法高亮（行号 + 标签/字符串/数字/注释着色），skillname 中文旁注
     v.className = 'syntax';
-    v.innerHTML = highlightPVF(r.content, r.cn_map);
+    v.innerHTML = highlightPVF(r.content, r.cn_map, r.ref_map);
   }
 }
 
 // PVF 脚本语法高亮：行号 + [标签]红 + `字符串`绿 + 数字蓝 + //注释灰 + <表::键>紫
-function highlightPVF(content, cnMap) {
+function highlightPVF(content, cnMap, refMap) {
   const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
   const lines = content.split('\n');
   const out = lines.map((line, i) => {
@@ -764,7 +768,11 @@ function highlightPVF(content, cnMap) {
     while ((m = token.exec(code)) !== null) {
       h += plain(esc(code.slice(last, m.index)));
       if (m[1]) h += '<span class="s-str">' + esc(m[1]) + '</span>';
-      else if (m[2]) h += '<span class="s-ref">' + esc(m[2]) + '</span>';
+      else if (m[2]) {
+        const cn = refMap && refMap[m[2]];
+        h += '<span class="s-ref">' + (cn ? '→' : esc(m[2])) + '</span>';
+        if (cn) h += '<span class="s-str">' + esc(cn) + '</span>';
+      }
       else if (m[3]) h += '<span class="s-tag">' + esc(m[3]) + '</span>';
       last = m.index + m[0].length;
     }
