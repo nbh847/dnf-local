@@ -420,7 +420,7 @@
         <button class="btn" id="tab-edit">编辑</button>
         <button class="btn primary" id="tab-save" style="display:none">保存编辑</button>
         <button class="btn" id="tab-cancel" style="display:none">取消</button>
-        <span class="edit-hint" id="edit-hint" style="display:none">只能改字符、不能改长度 · <span id="edit-count"></span> · 保存后用「文件→另存为」生成新 PVF</span>
+        <span class="edit-hint" id="edit-hint" style="display:none">可自由增删内容 · <span id="edit-count"></span> · 保存后用「文件→另存为」生成新 PVF</span>
       </div>
       <div id="viewer">
         <div id="code-view"></div>
@@ -1008,7 +1008,7 @@ function enterEdit() {
   sync();
   ta.onscroll = sync;
   document.getElementById('edit-wrap').style.display = 'flex';
-  // textarea 会把 CRLF 规范化成 LF，统计/保存时按原文换行风格恢复（否则长度不符）
+  // textarea 会把 CRLF 规范化成 LF，统计/保存时按原文换行风格恢复
   const nl = editOriginal.includes('\r\n') ? '\r\n' : '\n';
   const normNewlines = s => s.replace(/\r?\n/g, nl);
   window.__normNewlines = normNewlines;
@@ -1016,8 +1016,9 @@ function enterEdit() {
     const el = document.getElementById('edit-count');
     if (el) {
       const len = normNewlines(ta.value).length;
-      const same = len === editOriginal.length;
-      el.innerHTML = `字符 <b style="color:${same?'var(--green)':'var(--red)'}">${len}</b> / ${editOriginal.length}`;
+      const diff = len - editOriginal.length;
+      const delta = diff === 0 ? '不变' : (diff > 0 ? `+${diff}` : String(diff));
+      el.innerHTML = `字符 <b>${len}</b>（原 ${editOriginal.length}，${delta}）`;
     }
   };
   ta.oninput = () => { sync(); updCount(); };
@@ -1026,7 +1027,7 @@ function enterEdit() {
   ta.focus();
   ta.setSelectionRange(0, 0);
   ta.scrollTop = 0;
-  toast('编辑模式：只能改字符不能改长度，改完点「保存编辑」');
+  toast('编辑模式：可自由增删内容，改完点「保存编辑」');
 }
 function exitEdit() {
   if (!editing) return;

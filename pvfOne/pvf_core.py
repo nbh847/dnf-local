@@ -329,36 +329,54 @@ class PVFFile:
         return n
 
     def write_bytes(self, path: str, plain: bytes) -> None:
-        """整文件替换（长度必须与原文件一致，保证定点写回）。"""
+        """整文件替换，支持长度变化（PVF 本身不要求等长，pvfUtility 也能增删内容）。
+
+        等长：原位置替换；变长：save 时把新数据追加到 PVF 末尾，
+        并更新该条目的 fileLen / fileCrc32 / relOff（其他文件偏移不变）。
+        """
         e = self.entry(path)
         if not e:
             raise KeyError(path)
-        if len(plain) != e.file_len:
-            raise ValueError(f'长度必须保持 {e.file_len}，当前 {len(plain)}')
         self._stage(path, plain)
 
     def _stage(self, path: str, plain: bytes) -> None:
         new_crc = zlib.crc32(plain) & M
         self._dirty_entries[path] = (plain, new_crc)
-        # 同步更新目录树明文里的 fileCrc32（后续 save 时统一加密写回）
+        # 同步更新目录树明文里的 fileLen / fileCrc32（后续 save 时统一加密写回）
         e = self.entry(path)
         struct.pack_into('<I', self.tree_plain, e.crc_offset, new_crc)
+        struct.pack_into('<i', self.tree_plain, e.crc_offset - 4, len(plain))
 
     def save(self, dst: str | Path) -> Path:
-        """定点写回：只替换改动文件的数据块 + 重新加密目录树，头部与文件数不变。"""
+        """定点写回：只改改动文件的数据块 + 重新加密目录树，其他文件字节不动。
+
+        等长的文件在原位置替换；变长的文件追加到末尾（4字节对齐），
+        并更新其目录树条目的 relOff 指向新位置。头部与文件数不变。
+        """
         out = bytearray(self.data)
+        # 追加区从原数据区末尾开始
+        append_off = len(out) - self.data_start
+
+        for path, (plain, new_crc) in self._dirty_entries.items():
+            e = self.entry(path)
+            pad = (len(plain) + 3) & ~3
+            blk = bytearray(plain) + bytearray(pad - len(plain))
+            encrypt_block(blk, new_crc)
+            if len(plain) == e.file_len:
+                # 等长：原位置替换
+                pos = self.data_start + e.rel_off
+                out[pos:pos + pad] = blk
+            else:
+                # 变长：追加到末尾，更新 relOff 指向新块
+                pos = self.data_start + append_off
+                out.extend(blk)
+                struct.pack_into('<i', self.tree_plain, e.crc_offset + 4, append_off)
+                append_off += pad
+
         # 重新加密目录树（key 仍是原 dir_crc，头部不变）
         tree_enc = bytearray(self.tree_plain)
         encrypt_block(tree_enc, self.header.dir_crc)
         out[self.header.tree_offset:self.header.tree_offset + self.header.dir_len] = tree_enc
-
-        for path, (plain, new_crc) in self._dirty_entries.items():
-            e = self.entry(path)
-            pad = (e.file_len + 3) & ~3
-            blk = bytearray(plain) + bytearray(pad - len(plain))
-            encrypt_block(blk, new_crc)
-            pos = self.data_start + e.rel_off
-            out[pos:pos + pad] = blk
 
         dst = Path(dst)
         dst.parent.mkdir(parents=True, exist_ok=True)

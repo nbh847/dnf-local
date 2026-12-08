@@ -119,6 +119,27 @@ class TestPVFFile(unittest.TestCase):
             self.assertTrue(summary['same_size'])
             self.assertLess(summary['diff_bytes'], 2000)
 
+    def test_variable_length_write(self):
+        # PVF 不要求等长：可增删内容，save 时追加块并更新条目
+        p = PVFFile(SAMPLE_PVF)
+        orig = p.read_bytes(TARGET)
+        longer = b'// added line\r\n' + orig
+        p.write_bytes(TARGET, longer)
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / 'long.pvf'
+            p.save(out)
+            self.assertGreater(out.stat().st_size, SAMPLE_PVF.stat().st_size)
+            q = PVFFile(out)
+            self.assertEqual(q.read_bytes(TARGET), longer)
+            # 缩短回原样
+            q.write_bytes(TARGET, orig)
+            short = Path(td) / 'short.pvf'
+            q.save(short)
+            self.assertEqual(PVFFile(short).read_bytes(TARGET), orig)
+            # 其他文件不受影响
+            other = 'equipment/equipment.lst'
+            self.assertEqual(PVFFile(short).read_bytes(other), PVFFile(SAMPLE_PVF).read_bytes(other))
+
     def test_replace_count_guard(self):
         p = PVFFile(SAMPLE_PVF)
         with self.assertRaises(ValueError):
