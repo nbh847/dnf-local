@@ -53,6 +53,7 @@
   .menu-dropdown button .key { color: var(--text-dim); font-size: 10px; }
   .menu-dropdown button:hover .key { color: #101018aa; }
   .menu-sep { height: 1px; background: var(--border); margin: 5px 4px; }
+  .menu-hint { color: var(--text-dim); font-size: 10px; padding: 4px 10px 2px; max-width: 240px; line-height: 1.5; }
   .recent-empty-hint { color: var(--text-dim); font-size: 11px; padding: 6px 10px; line-height: 1.5; max-width: 240px; }
   .recent-item {
     display: block; width: 100%; background: none; border: none; color: var(--text);
@@ -285,6 +286,15 @@
         <button onclick="setView(true)">HEX 十六进制</button>
         <div class="menu-sep"></div>
         <button onclick="collapseAll()">折叠全部目录</button>
+        <div class="menu-sep"></div>
+        <div class="menu-hint">文本编码（自动识别出问题时手动切换）</div>
+        <button onclick="setEncoding('auto')">自动识别（默认）</button>
+        <button onclick="setEncoding('gbk')">CN 中文 GBK</button>
+        <button onclick="setEncoding('cp949')">KR 韩文</button>
+        <button onclick="setEncoding('big5')">TW 繁体 Big5</button>
+        <button onclick="setEncoding('shift_jis')">JP 日文</button>
+        <button onclick="setEncoding('utf-8')">UTF-8</button>
+        <button onclick="setEncoding('utf-16le')">Unicode</button>
       </div>
     </div>
     <div class="menu">
