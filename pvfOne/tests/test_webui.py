@@ -93,9 +93,9 @@ class TestWebUIAssets(unittest.TestCase):
                       'highlightPVF(ta.value, window.__editCnMap, window.__editRefMap)',
                       '-webkit-text-fill-color: transparent', 'caret-color: #fff']:
             self.assertIn(token, text)
-        # 行号只有一套：独立列显示，高亮层自带 .ln 隐藏；textarea 小 padding 保证点击精确
+        # 行号只有一套：独立列显示，高亮层自带 .ln 隐藏；textarea 底部留白保证末行完整可见
         self.assertIn('#edit-highlight .ln { display: none; }', text)
-        self.assertIn('padding: 0 0 0 10px', text)
+        self.assertIn('padding: 0 0 160px 10px', text)
         # 编辑按钮在文本/HEX 标签栏里（近）；保存有二次确认、取消没有
         tabs_start = text.index('class="viewer-tabs"')
         self.assertLess(text.index('id="tab-edit"'), text.index('id="edit-hint"'))
@@ -119,6 +119,11 @@ class TestWebUIAssets(unittest.TestCase):
         self.assertIn('#edit-highlight::-webkit-scrollbar-thumb { background: #6a6a8f;', text)
         # 大文件完整显示：前端不再传 64KB 截断参数
         self.assertNotIn('max_bytes=65536', text)
+        # 内容层绝对定位铺满 viewer，避免底部行被 overflow:hidden 裁掉
+        self.assertIn('#edit-wrap { position: absolute; inset: 0; }', text)
+        # 末尾留白 + 行号列同步留白，保证最后一行完整可见
+        self.assertIn('padding: 0 0 160px 10px', text)
+        self.assertIn('padding: 0 8px 160px 0;', text)
 
     def test_crlf_no_blank_line(self):
         # CRLF 的 PVF 脚本渲染不能出现空行/内容错位：highlightPVF 必须先去掉 \r

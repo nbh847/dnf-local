@@ -201,7 +201,7 @@
   #viewer.editing { padding: 0; }
   /* 独立行号列 + 高亮层隐藏自带 .ln：三者同排，点击 textarea 位置精确对应文字 */
   #edit-lines {
-    flex: 0 0 52px; height: 100%; overflow: hidden; padding: 0 8px 0 0;
+    flex: 0 0 52px; height: 100%; overflow: hidden; padding: 0 8px 160px 0;
     background: var(--bg-2); color: #6a6a85; border-right: 1px solid var(--border);
     font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 20px;
     text-align: right; user-select: none; white-space: pre;
@@ -212,7 +212,8 @@
   #edit-highlight, #code-editor {
     position: absolute; inset: 0; margin: 0;
     font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 20px;
-    padding: 0 0 0 10px; border: none; white-space: pre; tab-size: 4;
+    /* 末尾留白：WebView2 滚动条「到底」时 scrollTop 仍差几行，留白保证最后一行完整可见 */
+    padding: 0 0 160px 10px; border: none; white-space: pre; tab-size: 4;
     overflow: auto; word-wrap: normal;
   }
   /* 文本区的滚动条（唯一一条）：由 edit-highlight / code-editor 承载 */
@@ -230,10 +231,14 @@
   #code-editor::-webkit-scrollbar-thumb:hover { background: var(--accent); }
   #viewer {
     /* 外层不滚动，不产生外侧滚动条；滚动由内层文本区负责 */
+    position: relative;
     flex: 1; overflow: hidden; padding: 0; background: var(--bg);
     font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 20px;
     white-space: pre-wrap; word-break: break-all; color: var(--text);
   }
+  /* 内容层绝对定位铺满 viewer：否则 HTML 缩进空白在 pre-wrap 下会把内容下推，
+     底部多行被 viewer 的 overflow:hidden 裁掉（滚到底也看不到最后几行） */
+  #edit-wrap { position: absolute; inset: 0; }
   #viewer.hex { white-space: pre; color: var(--green); }
   /* PVF 脚本语法高亮（深色主题 + 行号列） */
   #viewer.syntax { white-space: pre; line-height: 20px; }
