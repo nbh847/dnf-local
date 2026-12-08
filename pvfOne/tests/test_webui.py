@@ -61,6 +61,11 @@ class TestWebUIAssets(unittest.TestCase):
             self.assertIn(f'value="{enc}"', text)
         self.assertIn("getElementById('encoding').onchange", text)
         self.assertIn("encoding=' + encodeURIComponent(enc)", text)
+        # 视图菜单里也有手动切换入口，点击后立即刷新当前文件
+        self.assertIn('function setEncoding', text)
+        for enc in ['auto', 'gbk', 'cp949', 'big5', 'shift_jis', 'utf-8', 'utf-16le']:
+            self.assertIn(f"setEncoding('{enc}')", text)
+        self.assertIn('if (currentPath) await openFile(currentPath)', text)
 
     def test_resizable_sidebar(self):
         # 侧边栏可拖动调宽：初始 330px，分隔条 + 拖动逻辑 + 双击复位

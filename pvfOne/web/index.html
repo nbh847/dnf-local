@@ -762,9 +762,17 @@ document.getElementById('btn-clear').onclick = clearSearch;
 document.getElementById('search').onkeydown = e => { if(e.key==='Enter') doSearch(false); };
 document.getElementById('path-filter').oninput = renderTree;
 // 切换编码：重新按新编码渲染当前文件（pvfUtility 同款功能）
-document.getElementById('encoding').onchange = () => {
-  if (currentPath) { openFile(currentPath); toast('已切换编码'); }
-};
+// 切换编码：同步工具栏下拉 + 立即刷新当前文件（工具栏下拉与视图菜单共用）
+async function setEncoding(enc) {
+  document.querySelectorAll('.menu').forEach(m => m.classList.remove('open'));
+  const sel = document.getElementById('encoding');
+  if (!sel) return;
+  sel.value = enc;
+  const label = sel.selectedOptions[0] ? sel.selectedOptions[0].text : enc;
+  if (currentPath) await openFile(currentPath);
+  toast('编码已切换: ' + label);
+}
+document.getElementById('encoding').onchange = e => setEncoding(e.target.value);
 document.getElementById('type-filter').onchange = e => {
   const ext = e.target.value;
   if (!ext) { clearSearch(); return; }
