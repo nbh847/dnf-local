@@ -106,6 +106,13 @@ class TestWebUIAssets(unittest.TestCase):
         self.assertIn('confirm(', text[save_idx:save_idx+300])
         self.assertNotIn('confirm(', text[cancel_idx:cancel_idx+180])
 
+    def test_crlf_no_blank_line(self):
+        # CRLF 的 PVF 脚本渲染不能出现空行/内容错位：highlightPVF 必须先去掉 \r
+        text = INDEX.read_text(encoding='utf-8')
+        self.assertIn("content.replace(/\\r/g, '')", text)
+        self.assertIn("r.content.replace(/\\r/g, '').split('\\n').length", text)
+        self.assertIn("ta.value.replace(/\\r/g, '').split('\\n').length", text)
+
     def test_syntax_highlight(self):
         # PVF 脚本语法高亮：行号 + 标签/字符串/数字/注释/引用着色（仿 pvfUtility）
         text = INDEX.read_text(encoding='utf-8')

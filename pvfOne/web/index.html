@@ -197,7 +197,8 @@
   .viewer-tabs .btn { padding: 5px 12px; font-size: 11px; }
   .edit-hint { color: var(--orange); font-size: 11px; margin-left: 10px; align-self: center; }
   /* 编辑模式：与文本页同样的字体/行高/背景/行号列，只是无语法颜色 */
-  #viewer.editing { padding: 0; display: flex; align-items: flex-start; }
+  /* 编辑页与文本页共用 #viewer 布局，不额外改 display，保证内容起始位置一致 */
+  #viewer.editing { padding: 0; }
   /* 独立行号列 + 高亮层隐藏自带 .ln：三者同排，点击 textarea 位置精确对应文字 */
   #edit-lines {
     flex: 0 0 52px; height: 100%; overflow: hidden; padding: 0 8px 0 0;
@@ -797,7 +798,7 @@ async function openFile(path) {
     window.__editCnMap = r.cn_map;
     window.__editRefMap = r.ref_map;
     document.getElementById('edit-highlight').innerHTML = highlightPVF(r.content, r.cn_map, r.ref_map);
-    const n = r.content.split('\n').length;
+    const n = r.content.replace(/\r/g, '').split('\n').length;
     document.getElementById('edit-lines').textContent = Array.from({length: n}, (_, i) => String(i + 1).padStart(4, ' ')).join('\n');
   }
   v.className = hexMode ? 'hex' : 'syntax';
@@ -810,7 +811,8 @@ async function openFile(path) {
 // PVF 脚本语法高亮：行号 + [标签]红 + `字符串`绿 + 数字蓝 + //注释灰 + <表::键>紫
 function highlightPVF(content, cnMap, refMap) {
   const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-  const lines = content.split('\n');
+  // 关键：去掉 \r。PVF 脚本是 CRLF，\r 在 pre 渲染下会造成空行/内容错位
+  const lines = content.replace(/\r/g, '').split('\n');
   const out = lines.map((line, i) => {
     const no = `<span class="ln">${String(i+1).padStart(4,' ')}</span>`;
     // 提取行尾注释
@@ -1006,7 +1008,7 @@ function enterEdit() {
   const linesEl = document.getElementById('edit-lines');
   const sync = () => {
     hl.innerHTML = highlightPVF(ta.value, window.__editCnMap, window.__editRefMap);
-    const n = ta.value.split('\n').length;
+    const n = ta.value.replace(/\r/g, '').split('\n').length;
     linesEl.textContent = Array.from({length: n}, (_, i) => String(i + 1).padStart(4, ' ')).join('\n');
     hl.scrollTop = ta.scrollTop;
     linesEl.scrollTop = ta.scrollTop;
@@ -1030,7 +1032,7 @@ function enterEdit() {
   ta.oninput = () => { sync(); updCount(); };
   updCount();
   setEditUI(true);
-  ta.focus();
+  ta.focus({ preventScroll: true });  // 避免Webview把焦点元素滚到视图导致整个界面跳动
   ta.setSelectionRange(0, 0);
   ta.scrollTop = 0;
   toast('编辑模式：可自由增删内容，改完点「保存编辑」');
