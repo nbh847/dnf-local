@@ -783,6 +783,7 @@ async function openFile(path) {
   const wc = document.getElementById('welcome-view');
   if (wc) wc.style.display = 'none';
   document.getElementById('code-view').style.display = '';
+  document.getElementById('edit-wrap').style.display = 'none';  // 退出编辑后恢复普通视图
 }
 
 // PVF 脚本语法高亮：行号 + [标签]红 + `字符串`绿 + 数字蓝 + //注释灰 + <表::键>紫
@@ -978,6 +979,7 @@ function enterEdit() {
   const wc = document.getElementById('welcome-view');
   if (wc) wc.style.display = 'none';
   const ta = document.getElementById('code-editor');
+  ta.style.display = '';  // openFile 会隐藏编辑器，进编辑模式要恢复显示
   ta.value = editOriginal;
   // 行号列（与文本页一致）
   const linesEl = document.getElementById('edit-lines');
