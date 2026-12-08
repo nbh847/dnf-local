@@ -237,6 +237,17 @@ class TestWebUIAssets(unittest.TestCase):
         self.assertIn("menuEls.some(m => m.classList.contains('open'))", text)
         self.assertIn('openMenu(menu)', text)
 
+    def test_file_tabs_with_dirty_star(self):
+        text = INDEX.read_text(encoding='utf-8')
+        self.assertIn('id="file-tabs"', text)
+        for fn in ['renderFileTabs', 'addOpenTab', 'closeTab', 'showWelcome', 'refreshDirty']:
+            self.assertIn(f'function {fn}', text, f'缺少函数 {fn}')
+        self.assertIn('dirtyPaths.has(p)', text)
+        self.assertIn("star.textContent = '*'", text)
+        # 编辑保存后同步标记，另存为成功后清除标记
+        self.assertIn("await refreshDirty();   // 该文件标上 *", text)
+        self.assertIn('if (r.ok) await refreshDirty();', text)
+
     def test_js_no_syntax_obvious_error(self):
         text = INDEX.read_text(encoding='utf-8')
         scripts = re.findall(r'<script>(.*?)</script>', text, re.S)

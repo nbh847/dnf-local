@@ -50,6 +50,7 @@ class TestAPI(unittest.TestCase):
     def setUp(self):
         api._state['pvf'] = None
         api._state['path'] = None
+        api._state['dirty_paths'] = set()
 
     def get(self, path):
         return json.loads(urllib.request.urlopen(self.base + path, timeout=30).read().decode('utf-8'))
@@ -124,6 +125,24 @@ class TestAPI(unittest.TestCase):
         txt = self.get('/api/file?path=' + urllib.parse.quote(TARGET) + '&encoding=cp949')['content']
         r = self.post('/api/write', {'path': TARGET, 'content': txt, 'encoding': 'cp949'})
         self.assertTrue(r['ok'])
+
+    def test_dirty_paths_lifecycle(self):
+        """编辑过的文件出现在 dirty_paths，另存为后清除，重开 PVF 也清除。"""
+        import tempfile
+        self.post('/api/open', {'path': str(SAMPLE_PVF)})
+        self.assertEqual(self.get('/api/status')['dirty_paths'], [])
+        self.post('/api/replace', {
+            'path': TARGET, 'old': '924300', 'new': '500000', 'count': 1})
+        self.assertEqual(self.get('/api/status')['dirty_paths'], [TARGET])
+        with tempfile.TemporaryDirectory() as td:
+            out = str(Path(td) / 'out.pvf')
+            self.assertTrue(self.post('/api/save', {'path': out})['ok'])
+            self.assertEqual(self.get('/api/status')['dirty_paths'], [])
+        # 再次编辑后重开 PVF：标记也应清空
+        self.post('/api/write', {'path': TARGET, 'content': 'test', 'encoding': 'cp949'})
+        self.assertEqual(self.get('/api/status')['dirty_paths'], [TARGET])
+        self.post('/api/open', {'path': str(SAMPLE_PVF)})
+        self.assertEqual(self.get('/api/status')['dirty_paths'], [])
 
     def test_diff_endpoint(self):
         self.post('/api/open', {'path': str(SAMPLE_PVF)})

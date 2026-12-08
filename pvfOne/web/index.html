@@ -195,6 +195,33 @@
   .content-meta b { color: var(--accent-2); font-weight: 500; }
   .viewer-tabs { display: flex; gap: 4px; padding: 8px 18px 0; background: var(--bg-2); }
   .viewer-tabs .btn { padding: 5px 12px; font-size: 11px; }
+  /* 文件标签栏：本次 PVF 打开期间打开过的文件；编辑未导出时文件名右侧显示 * */
+  .file-tabs {
+    display: flex; align-items: stretch; gap: 3px; min-height: 38px;
+    padding: 6px 12px 0; background: var(--bg-2);
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto; overflow-y: hidden;
+  }
+  .file-tabs::-webkit-scrollbar { height: 5px; }
+  .file-tab {
+    display: flex; align-items: center; gap: 5px; flex-shrink: 0;
+    background: var(--bg-3); color: var(--text-dim);
+    border: 1px solid var(--border); border-bottom: none;
+    border-radius: 6px 6px 0 0; padding: 6px 8px 6px 11px;
+    font-size: 11px; font-family: var(--font); cursor: pointer; max-width: 220px;
+  }
+  .file-tab:hover { background: var(--bg-hover); color: var(--text); }
+  .file-tab.active { background: var(--accent); color: #101018; border-color: var(--accent); }
+  .file-tab .tab-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .file-tab .tab-star { color: var(--orange); font-weight: 700; font-size: 13px; }
+  .file-tab.active .tab-star { color: #6b3300; }
+  .file-tab .tab-close {
+    font-size: 15px; line-height: 12px; color: var(--text-dim);
+    padding: 0 2px; border-radius: 3px;
+  }
+  .file-tab .tab-close:hover { background: rgba(255,255,255,.18); color: var(--text); }
+  .file-tab.active .tab-close { color: #101018aa; }
+  .file-tab.active .tab-close:hover { color: #101018; }
   .edit-hint { color: var(--orange); font-size: 11px; margin-left: 10px; align-self: center; }
   /* 编辑模式：与文本页同样的字体/行高/背景/行号列，只是无语法颜色 */
   /* 编辑页与文本页共用 #viewer 布局，不额外改 display，保证内容起始位置一致 */
@@ -424,6 +451,7 @@
     <div class="resizer" id="resizer" title="拖动调整宽度，双击恢复默认"></div>
 
     <section class="content">
+      <div class="file-tabs" id="file-tabs"></div>
       <div class="content-head">
         <div class="content-title" id="content-title">未选择文件</div>
         <div class="content-meta" id="content-meta"></div>
@@ -484,6 +512,9 @@
 const API = 'http://127.0.0.1:__PORT__/api';
 let currentPath = null;
 let hexMode = false;
+// 文件标签栏：本次 PVF 打开期间打开过的文件；dirtyPaths 为编辑过但未导出为 PVF 的文件
+let openTabs = [];
+let dirtyPaths = new Set();
 
 // 菜单开关：点开一个后，鼠标划过其它菜单标签即自动展开（原生桌面菜单手感）
 const menuEls = Array.from(document.querySelectorAll('.menu'));
@@ -530,6 +561,71 @@ function toast(msg) {
 function setStatus(text, ok=false) {
   document.getElementById('status-text').textContent = text;
   document.getElementById('status-dot').classList.toggle('ok', ok);
+}
+
+// ---- 文件标签栏：打开过的文件 + 未导出修改的 * 标记 ----
+function renderFileTabs() {
+  const box = document.getElementById('file-tabs');
+  if (!box) return;
+  box.innerHTML = '';
+  openTabs.forEach(p => {
+    const tab = document.createElement('div');
+    tab.className = 'file-tab' + (p === currentPath ? ' active' : '');
+    tab.title = p;
+    const name = document.createElement('span');
+    name.className = 'tab-name';
+    name.textContent = p.split('/').pop();
+    tab.appendChild(name);
+    if (dirtyPaths.has(p)) {
+      const star = document.createElement('span');
+      star.className = 'tab-star';
+      star.textContent = '*';
+      star.title = '本次打开期间有修改，尚未导出为 PVF';
+      tab.appendChild(star);
+    }
+    const close = document.createElement('span');
+    close.className = 'tab-close';
+    close.textContent = '×';
+    close.title = '关闭标签';
+    close.onclick = e => { e.stopPropagation(); closeTab(p); };
+    tab.appendChild(close);
+    tab.onclick = () => { if (p !== currentPath) openFile(p); };
+    box.appendChild(tab);
+  });
+  // 标签过多时把当前标签滚进可视区
+  const active = box.querySelector('.file-tab.active');
+  if (active) active.scrollIntoView({block:'nearest', inline:'nearest'});
+}
+function addOpenTab(path) {
+  if (!openTabs.includes(path)) openTabs.push(path);
+  renderFileTabs();
+}
+function closeTab(path) {
+  const i = openTabs.indexOf(path);
+  if (i < 0) return;
+  openTabs.splice(i, 1);
+  if (path !== currentPath) { renderFileTabs(); return; }
+  const next = openTabs[Math.min(i, openTabs.length - 1)];
+  if (next) openFile(next);
+  else showWelcome();
+}
+function showWelcome() {
+  exitEditUI();
+  currentPath = null;
+  const wc = document.getElementById('welcome-view');
+  if (wc) wc.style.display = '';
+  document.getElementById('edit-wrap').style.display = 'none';
+  document.getElementById('content-title').textContent = '未选择文件';
+  document.getElementById('content-meta').innerHTML = '';
+  renderFileTabs();
+}
+// 修改标记由后端会话提供：编辑/API 写入后新增，另存为 PVF 后清除
+async function refreshDirty() {
+  try {
+    const r = await api('/status');
+    dirtyPaths = new Set(r.dirty_paths || []);
+    renderFileTabs();
+  } catch (e) { /* 状态刷新失败不影响浏览 */ }
 }
 
 // ---- 侧边栏可拖动调宽 ----
@@ -606,6 +702,10 @@ async function openPvfPath(path) {
   try {
     const r = await api('/open', 'POST', {path});
     if (r.error) { hideLoading(); toast('打开失败: ' + r.error); setStatus('打开失败: ' + r.error); return; }
+    // 切换 PVF：标签栏与修改标记都属于上一次会话，全部重置
+    openTabs = [];
+    dirtyPaths = new Set();
+    showWelcome();
     setLoadingStage(`正在加载 ${r.files} 个文件索引...`);
     const files = (await api('/files?limit=0')).files;
     window.__allFiles = files;
@@ -773,7 +873,10 @@ function selectRow(row) {
   row.classList.add('selected');
 }
 async function openFile(path) {
+  exitEditUI();           // 切换文件时退出上一次编辑态，避免残留保存/取消按钮
   currentPath = path;
+  addOpenTab(path);       // 打开文件即加入标签栏（重复打开复用同一标签）
+  refreshDirty();         // 同步本次会话的修改标记
   const enc = (document.getElementById('encoding') || {}).value || 'auto';
   const r = await api('/file?path=' + encodeURIComponent(path) + '&encoding=' + encodeURIComponent(enc));
   if (r.error) { toast('读取失败: ' + r.error); return; }
@@ -963,6 +1066,8 @@ async function saveAs() {
   const p = await window.pywebview.api.save_file();
   if (!p) return;
   const r = await api('/save','POST',{path:p});
+  // 导出成功后清除所有文件的 * 标记（尚未导出的修改仍保留标记）
+  if (r.ok) await refreshDirty();
   toast(r.ok ? '已保存: '+p : '保存失败: '+(r.error||''));
 }
 async function exportFile() {
@@ -1080,6 +1185,7 @@ async function saveEdit() {
   if (r.error) { toast('保存失败: ' + r.error); return; }
   editing = false;
   setEditUI(false);
+  await refreshDirty();   // 该文件标上 *，直到另存为 PVF
   toast('已写入内存会话，请用「文件→另存为」生成新 PVF');
   await openFile(currentPath);
 }
@@ -1135,6 +1241,8 @@ function showAbout() {
 // 初始化状态：若后端已打开 PVF（命令行带路径启动），同样走丝滑加载过渡
 api('/status').then(async r => {
   loadRecent();
+  dirtyPaths = new Set(r.dirty_paths || []);
+  renderFileTabs();
   if (!r.opened) { setStatus('未打开 PVF'); return; }
   const name = (r.path || 'PVF').split(/[\\/]/).pop();
   showLoading(name, '正在加载文件索引...');

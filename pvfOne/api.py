@@ -27,7 +27,8 @@ from urllib.parse import urlparse, parse_qs
 
 from pvf_core import PVFFile
 
-_state = {'pvf': None, 'path': None}
+# dirty_paths：本次 PVF 打开期间被编辑、但尚未导出为 PVF 的文件路径（供前端标签页显示 *）
+_state = {'pvf': None, 'path': None, 'dirty_paths': set()}
 
 # 最近打开记录（存用户目录，exe 打包后 _MEIPASS 只读）
 RECENT_DIR = Path.home() / '.pvfone'
@@ -149,6 +150,7 @@ class Handler(BaseHTTPRequestHandler):
                 'path': _state['path'],
                 'files': len(p.entries) if p else 0,
                 'pending': len(p._dirty_entries) if p else 0,
+                'dirty_paths': sorted(_state['dirty_paths']),
             })
 
         p = _state['pvf']
@@ -240,6 +242,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send({'error': f'打开失败: {e}'}, 400)
             _state['pvf'] = new_pvf
             _state['path'] = target
+            _state['dirty_paths'] = set()  # 新 PVF 会话，清除上一会话的编辑标记
             recent = add_recent(target)
             return self._send({'opened': True, 'path': target,
                                'files': len(new_pvf.entries), 'recent': recent})
@@ -261,6 +264,7 @@ class Handler(BaseHTTPRequestHandler):
             count = int(b.get('count', 1))
             try:
                 n = p.replace_bytes(target, old.encode(enc), new.encode(enc), count)
+                _state['dirty_paths'].add(target)
                 return self._send({'ok': True, 'replaced': n})
             except Exception as e:
                 return self._send({'error': str(e)}, 400)
@@ -271,6 +275,7 @@ class Handler(BaseHTTPRequestHandler):
             enc = b.get('encoding', 'gbk')
             try:
                 p.write_bytes(target, content.encode(enc))
+                _state['dirty_paths'].add(target)
                 return self._send({'ok': True})
             except Exception as e:
                 return self._send({'error': str(e)}, 400)
@@ -279,6 +284,9 @@ class Handler(BaseHTTPRequestHandler):
             target = b.get('path', '')
             try:
                 out = p.save(target)
+                # 修改已导出到 PVF，清除标签页的 * 标记（_dirty_entries 保留，
+                # 否则再次「另存为」会丢掉这次的修改）
+                _state['dirty_paths'].clear()
                 return self._send({'ok': True, 'saved': str(out)})
             except Exception as e:
                 return self._send({'error': str(e)}, 400)
