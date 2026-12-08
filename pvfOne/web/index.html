@@ -188,17 +188,26 @@
     padding: 12px 18px; background: var(--bg-2); border-bottom: 1px solid var(--border);
   }
   .content-title { font-size: 14px; font-weight: 600; color: var(--text); word-break: break-all; }
+  .content-head { position: relative; }
+  .content-actions { position: absolute; right: 16px; top: 12px; display: flex; gap: 6px; }
   .content-meta { color: var(--text-dim); font-size: 11px; margin-top: 5px; display: flex; gap: 14px; flex-wrap: wrap; }
   .content-meta b { color: var(--accent-2); font-weight: 500; }
   .viewer-tabs { display: flex; gap: 4px; padding: 8px 18px 0; background: var(--bg-2); }
   .viewer-tabs .btn { padding: 5px 12px; font-size: 11px; }
   .edit-hint { color: var(--orange); font-size: 11px; margin-left: 10px; align-self: center; }
-  #viewer.editing { padding: 10px 12px; }
-  #code-editor {
-    width: 100%; height: 100%; resize: none; border: none; outline: none;
-    background: var(--bg); color: var(--text);
+  /* 编辑模式：与文本页同样的字体/行高/背景/行号列，只是无语法颜色 */
+  #viewer.editing { padding: 0; display: flex; align-items: flex-start; }
+  #edit-lines {
+    flex: 0 0 52px; height: 100%; overflow: hidden; padding: 0 8px 0 0;
+    background: var(--bg-2); color: #6a6a85; border-right: 1px solid var(--border);
     font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 20px;
-    white-space: pre; tab-size: 4;
+    text-align: right; user-select: none; white-space: pre;
+  }
+  #code-editor {
+    flex: 1; height: 100%; resize: none; border: none; outline: none;
+    background: var(--bg); color: var(--text); padding: 0 0 0 10px;
+    font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 20px;
+    white-space: pre; tab-size: 4; overflow: auto;
   }
   #viewer {
     flex: 1; overflow: auto; padding: 0; background: var(--bg);
@@ -393,18 +402,23 @@
       <div class="content-head">
         <div class="content-title" id="content-title">未选择文件</div>
         <div class="content-meta" id="content-meta"></div>
+        <div class="content-actions">
+          <button class="btn" id="tab-edit">编辑</button>
+          <button class="btn primary" id="tab-save" style="display:none">保存编辑</button>
+          <button class="btn" id="tab-cancel" style="display:none">取消</button>
+        </div>
       </div>
       <div class="viewer-tabs">
         <button class="btn active" id="tab-text">文本</button>
         <button class="btn" id="tab-hex">HEX</button>
-        <button class="btn" id="tab-edit">编辑</button>
-        <button class="btn primary" id="tab-save" style="display:none">保存编辑</button>
-        <button class="btn" id="tab-cancel" style="display:none">取消</button>
-        <span class="edit-hint" id="edit-hint" style="display:none">只能改字符、不能改长度（PVF 定点写回要求）· <span id="edit-count"></span> · 保存后用「文件→另存为」生成新 PVF</span>
+        <span class="edit-hint" id="edit-hint" style="display:none">只能改字符、不能改长度 · <span id="edit-count"></span> · 保存后用「文件→另存为」生成新 PVF</span>
       </div>
       <div id="viewer">
         <div id="code-view"></div>
-        <textarea id="code-editor" spellcheck="false" style="display:none"></textarea>
+        <div id="edit-wrap" style="display:none;width:100%;height:100%">
+          <div id="edit-lines"></div>
+          <textarea id="code-editor" spellcheck="false"></textarea>
+        </div>
         <div class="welcome" id="welcome-view">
           <div class="welcome-brand">
             <span class="wb-logo">◈</span>
@@ -965,12 +979,26 @@ function enterEdit() {
   if (wc) wc.style.display = 'none';
   const ta = document.getElementById('code-editor');
   ta.value = editOriginal;
-  ta.style.display = 'block';
+  // 行号列（与文本页一致）
+  const linesEl = document.getElementById('edit-lines');
+  const renderLines = () => {
+    const n = ta.value.split('\n').length;
+    linesEl.textContent = Array.from({length: n}, (_, i) => String(i + 1).padStart(4, ' ')).join('\n');
+    linesEl.scrollTop = ta.scrollTop;
+  };
+  renderLines();
+  ta.onscroll = () => { linesEl.scrollTop = ta.scrollTop; };
+  document.getElementById('edit-wrap').style.display = 'flex';
+  // textarea 会把 CRLF 规范化成 LF，统计/保存时按原文换行风格恢复（否则长度不符）
+  const nl = editOriginal.includes('\r\n') ? '\r\n' : '\n';
+  const normNewlines = s => s.replace(/\r?\n/g, nl);
+  window.__normNewlines = normNewlines;
   const updCount = () => {
     const el = document.getElementById('edit-count');
     if (el) {
-      const same = ta.value.length === editOriginal.length;
-      el.innerHTML = `字符 <b style="color:${same?'var(--green)':'var(--red)'}">${ta.value.length}</b> / ${editOriginal.length}`;
+      const len = normNewlines(ta.value).length;
+      const same = len === editOriginal.length;
+      el.innerHTML = `字符 <b style="color:${same?'var(--green)':'var(--red)'}">${len}</b> / ${editOriginal.length}`;
     }
   };
   ta.oninput = updCount;
@@ -1004,7 +1032,7 @@ function setEditUI(on) {
 async function saveEdit() {
   if (!editing || !currentPath) return;
   const ta = document.getElementById('code-editor');
-  const content = ta.value;
+  const content = (window.__normNewlines || (s => s))(ta.value);
   const enc = (document.getElementById('encoding') || {}).value || 'auto';
   const r = await api('/write', 'POST', {path: currentPath, content, encoding: window.__lastEncoding || enc});
   if (r.error) { toast('保存失败: ' + r.error); return; }
