@@ -36,7 +36,7 @@ class TestWebUIAssets(unittest.TestCase):
 
     def test_has_menubar(self):
         text = INDEX.read_text(encoding='utf-8')
-        for m in ['文件', '编辑', '视图', '编码', '工具', '帮助']:
+        for m in ['文件', '编辑', '视图', '编码', '工具', '书签', '帮助']:
             self.assertIn(f'>{m}<', text)
 
     def test_loading_transition(self):
@@ -248,6 +248,26 @@ class TestWebUIAssets(unittest.TestCase):
         self.assertIn("await refreshDirty();   // 该文件标上 *", text)
         self.assertIn('if (r.ok) await refreshDirty();', text)
 
+    def test_bookmarks_ui(self):
+        # 书签：菜单 + 文件树右键「加入书签」+ 新书签对话框 + 管理器（拖拽/改名/打开 XML）
+        text = INDEX.read_text(encoding='utf-8')
+        for token in ['id="bookmarks-list"', 'function openBookmarkManager',
+                      'function renderBookmarkMenu', 'function gotoBookmark',
+                      'id="ctx-menu"', "addEventListener('contextmenu'",
+                      'function addBookmarkFromCtx', 'function confirmNewBookmark',
+                      'id="new-bm-dialog"', 'id="bm-manager"',
+                      'function renderManagerTree', 'function bmDrop',
+                      'function bmMove', 'function bmDelete', 'function bmOpenFile',
+                      'function parseBookmarks', 'function bookmarksXml',
+                      "e.key === 'F12'", "api('/bookmarks'", "api('/bookmarks/open'"]:
+            self.assertIn(token, text, f'缺少书签元素 {token}')
+        # 书签文件可直接编辑：管理器里有「打开 Bookmark.xml」入口
+        self.assertIn('打开 Bookmark.xml', text)
+        self.assertIn('(根目录)', text)
+        # 右键加入书签的对话框字段与截图一致
+        for token in ['id="bm-file"', 'id="bm-name"', 'id="bm-folder"']:
+            self.assertIn(token, text)
+
     def test_js_no_syntax_obvious_error(self):
         text = INDEX.read_text(encoding='utf-8')
         scripts = re.findall(r'<script>(.*?)</script>', text, re.S)
@@ -262,6 +282,7 @@ class TestWebUIApiCORS(unittest.TestCase):
     def setUpClass(cls):
         # 备份用户的真实「最近打开」记录，测试结束恢复，避免污染使用状态
         cls._recent_backup = api.RECENT_FILE.read_bytes() if api.RECENT_FILE.exists() else None
+        cls._bm_backup = api.BOOKMARK_FILE.read_bytes() if api.BOOKMARK_FILE.exists() else None
         cls.srv = ThreadingHTTPServer(('127.0.0.1', 0), api.Handler)
         cls.port = cls.srv.server_address[1]
         threading.Thread(target=cls.srv.serve_forever, daemon=True).start()
@@ -278,6 +299,37 @@ class TestWebUIApiCORS(unittest.TestCase):
         else:
             api.RECENT_DIR.mkdir(parents=True, exist_ok=True)
             api.RECENT_FILE.write_bytes(cls._recent_backup)
+        # 恢复真实书签文件
+        if cls._bm_backup is None:
+            if api.BOOKMARK_FILE.exists():
+                api.BOOKMARK_FILE.unlink()
+        else:
+            api.BOOKMARK_FILE.write_bytes(cls._bm_backup)
+
+    def test_bookmarks_api(self):
+        def get(p):
+            return json.loads(urllib.request.urlopen(self.base + p, timeout=5).read().decode())
+        def post(p, o):
+            req = urllib.request.Request(self.base + p, method='POST',
+                data=json.dumps(o).encode(), headers={'Content-Type':'application/json'})
+            try:
+                return json.loads(urllib.request.urlopen(req, timeout=5).read().decode())
+            except urllib.error.HTTPError as e:
+                return json.loads(e.read().decode())
+
+        first = get('/api/bookmarks')  # 未打开 PVF 也能读
+        self.assertTrue(first['path'].endswith('Bookmark.xml'))
+        self.assertIn('<Bookmarks>', first['xml'])
+        xml = ('<?xml version="1.0" encoding="UTF-8"?>\n<Bookmarks>\n'
+               '  <Folder name="掉落文件">\n'
+               '    <Bookmark name="深渊掉落" path="etc/itemdropinfo_monster_hell.etc" />\n'
+               '  </Folder>\n</Bookmarks>\n')
+        self.assertTrue(post('/api/bookmarks', {'xml': xml})['ok'])
+        self.assertEqual(get('/api/bookmarks')['xml'], xml)
+        # 坏 XML 拒绝写入
+        bad = post('/api/bookmarks', {'xml': '<Bookmarks><Bookmark name="缺路径" /></Bookmarks>'})
+        self.assertIn('error', bad)
+        self.assertEqual(get('/api/bookmarks')['xml'], xml)
 
     def test_cors_header_on_get(self):
         r = urllib.request.urlopen(self.base + '/api/status', timeout=5)

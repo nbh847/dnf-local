@@ -11,6 +11,9 @@
   POST /api/write         {path,content,encoding}  整文件等长替换
   POST /api/save          {path}      定点保存为新 PVF
   GET  /api/diff?path=                与目标文件做字节差异摘要
+  GET  /api/bookmarks                 读取书签文件（与 pvfOne 同目录的 Bookmark.xml）
+  POST /api/bookmarks     {xml}       保存书签文件
+  POST /api/bookmarks/open            用系统默认编辑器打开书签文件
 """
 
 from __future__ import annotations
@@ -26,6 +29,8 @@ from pathlib import Path
 from urllib.parse import urlparse, parse_qs
 
 from pvf_core import PVFFile
+from bookmarks import (BOOKMARK_FILE, open_bookmarks_file, read_bookmarks_text,
+                       validate_bookmarks_xml, write_bookmarks_text)
 
 # dirty_paths：本次 PVF 打开期间被编辑、但尚未导出为 PVF 的文件路径（供前端标签页显示 *）
 _state = {'pvf': None, 'path': None, 'dirty_paths': set()}
@@ -143,6 +148,18 @@ class Handler(BaseHTTPRequestHandler):
         if path == '/api/recent':
             return self._send({'items': load_recent()})
 
+        if path == '/api/bookmarks':
+            try:
+                xml = read_bookmarks_text()
+            except Exception as e:
+                return self._send({'error': f'读取书签文件失败: {e}'}, 400)
+            result = {'path': str(BOOKMARK_FILE), 'xml': xml}
+            try:
+                validate_bookmarks_xml(xml)
+            except ValueError as e:
+                result['xml_error'] = str(e)  # 用户手改坏时提示，但原文照样返回
+            return self._send(result)
+
         if path == '/api/status':
             p = _state['pvf']
             return self._send({
@@ -251,6 +268,20 @@ class Handler(BaseHTTPRequestHandler):
             with _recent_lock:
                 save_recent([])
             return self._send({'ok': True})
+
+        if path == '/api/bookmarks':
+            try:
+                written = write_bookmarks_text(b.get('xml', ''))
+                return self._send({'ok': True, 'path': str(written)})
+            except Exception as e:
+                return self._send({'error': str(e)}, 400)
+
+        if path == '/api/bookmarks/open':
+            try:
+                opened = open_bookmarks_file()
+                return self._send({'ok': True, 'path': str(opened)})
+            except Exception as e:
+                return self._send({'error': str(e)}, 400)
 
         p = _state['pvf']
         if not p:
