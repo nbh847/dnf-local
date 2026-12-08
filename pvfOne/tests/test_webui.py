@@ -88,6 +88,11 @@ class TestWebUIAssets(unittest.TestCase):
                       'function enterEdit', 'function exitEdit', 'function saveEdit',
                       "api('/write', 'POST'", 'window.__lastContent']:
             self.assertIn(token, text)
+        # 编辑层与文本页用同一个 highlightPVF，样式完全一致
+        for token in ['id="edit-highlight"', 'id="edit-code-area"',
+                      'highlightPVF(ta.value, window.__editCnMap, window.__editRefMap)',
+                      '-webkit-text-fill-color: transparent', 'caret-color: #fff']:
+            self.assertIn(token, text)
 
     def test_syntax_highlight(self):
         # PVF 脚本语法高亮：行号 + 标签/字符串/数字/注释/引用着色（仿 pvfUtility）
