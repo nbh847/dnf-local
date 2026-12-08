@@ -196,21 +196,19 @@
   .viewer-tabs .btn { padding: 5px 12px; font-size: 11px; }
   .edit-hint { color: var(--orange); font-size: 11px; margin-left: 10px; align-self: center; }
   /* 编辑模式：与文本页同样的字体/行高/背景/行号列，只是无语法颜色 */
-  #viewer.editing { padding: 0; display: flex; align-items: flex-start; }
-  #edit-lines {
-    flex: 0 0 52px; height: 100%; overflow: hidden; padding: 0 8px 0 0;
-    background: var(--bg-2); color: #6a6a85; border-right: 1px solid var(--border);
-    font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 20px;
-    text-align: right; user-select: none; white-space: pre;
-  }
+  #viewer.editing { padding: 0; }
+  /* 独立行号列已废弃：编辑页直接用高亮层自带的 .ln，与文本页同源同位置 */
+  #edit-lines { display: none; }
   /* 编辑区：底层高亮与文本页一致，上层透明 textarea 负责输入（光标可见） */
   #edit-code-area { flex: 1; position: relative; height: 100%; overflow: hidden; }
   #edit-highlight, #code-editor {
     position: absolute; inset: 0; margin: 0;
     font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 20px;
-    padding: 0 0 0 10px; border: none; white-space: pre; tab-size: 4;
+    padding: 0; border: none; white-space: pre; tab-size: 4;
     overflow: auto; word-wrap: normal;
   }
+  /* textarea 左留白对齐高亮层行号(.ln 共60px)，输入文字正好覆盖在高亮文字上 */
+  #code-editor { padding-left: 60px; }
   #edit-highlight { color: var(--text); background: var(--bg); pointer-events: none; z-index: 1; }
   #edit-highlight::-webkit-scrollbar { display: none; }
   #code-editor {

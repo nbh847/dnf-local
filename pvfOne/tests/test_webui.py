@@ -93,6 +93,9 @@ class TestWebUIAssets(unittest.TestCase):
                       'highlightPVF(ta.value, window.__editCnMap, window.__editRefMap)',
                       '-webkit-text-fill-color: transparent', 'caret-color: #fff']:
             self.assertIn(token, text)
+        # 行号只有一套：独立列隐藏，用高亮层自带的 .ln；textarea 左留白对齐
+        self.assertIn('#edit-lines { display: none; }', text)
+        self.assertIn('padding-left: 60px', text)
 
     def test_syntax_highlight(self):
         # PVF 脚本语法高亮：行号 + 标签/字符串/数字/注释/引用着色（仿 pvfUtility）
