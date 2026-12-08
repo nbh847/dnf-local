@@ -167,12 +167,13 @@ class TestWebUIAssets(unittest.TestCase):
         self.assertNotIn('welcome-logo', text)  # 旧的大图标样式已移除
 
     def test_resizable_sidebar(self):
-        # 侧边栏可拖动调宽：初始 330px，分隔条 + 拖动逻辑 + 双击复位
+        # 侧边栏可拖动调宽：初始 460px，分隔条 + 拖动逻辑 + 双击复位
         text = INDEX.read_text(encoding='utf-8')
         self.assertIn('id="sidebar"', text)
         self.assertIn('id="resizer"', text)
         self.assertIn('class="resizer"', text)
-        self.assertIn('DEFAULT_WIDTH', text)
+        self.assertIn('DEFAULT_WIDTH = 460', text)
+        self.assertIn('width: 460px; min-width: 220px', text)
         self.assertIn("addEventListener('mousedown'", text)
         self.assertIn("addEventListener('mousemove'", text)
         self.assertIn("addEventListener('dblclick'", text)
@@ -259,6 +260,7 @@ class TestWebUIAssets(unittest.TestCase):
                       'function renderManagerTree', 'function bmDrop',
                       'function bmMove', 'function bmDelete', 'function bmOpenFile',
                       'function parseBookmarks', 'function bookmarksXml',
+                      'bmCollapsed', 'bm-caret', 'bmCollapsed.delete(dstIdx)',
                       "e.key === 'F12'", "api('/bookmarks'", "api('/bookmarks/open'"]:
             self.assertIn(token, text, f'缺少书签元素 {token}')
         # 书签文件可直接编辑：管理器里有「打开 Bookmark.xml」入口
