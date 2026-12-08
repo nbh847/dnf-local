@@ -48,6 +48,8 @@ DNF 70 版本 S2A3 单机版的本地研究项目。目标是搞清这套端怎�
 - [经济自循环合集概率提升改法](docs/research/10-经济自循环合集概率提升改法.md)
 - [Squirrel/NUT API 清单](docs/research/11-Squirrel-API清单.md)（1166 条脚本函数，含签名与中文说明）
 - [pvfStudio2 Web API](docs/research/12-pvfStudio2-Web-API.md)（本地 HTTP 读取/定位 PVF 的接口清单与限制）
+- [PVF 加解密机制](docs/research/13-PVF加解密机制.md)（定点修改的算法基础，pvfOne 核心）
+- [PVF 文本本地化机制](docs/research/14-PVF文本本地化机制.md)（韩文原文 → 游戏内中文，.chn.str 是 GBK 编码）
 
 ## 可复用脚本
 

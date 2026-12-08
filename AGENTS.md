@@ -36,7 +36,7 @@ dnf-local/
 
 - 项目说明与使用手册：`README.md`
 - 当前进度与验证快照：`ROADMAP.md`
-- 研究笔记：`docs/research/`（01 运行机制、02 PVF 修改路线、03 PVF 内容地图、04 PVF 编辑回写验证、05 NPK 资源补丁机制、06/07 第三方加强内容评估与改动清单、08 掉落物品名称显示排查、09 轻量本地架构原理、10 经济自循环合集概率提升改法、11 Squirrel/NUT API 清单、12 pvfStudio2 Web API）
+- 研究笔记：`docs/research/`（01 运行机制、02 PVF 修改路线、03 PVF 内容地图、04 PVF 编辑回写验证、05 NPK 资源补丁机制、06/07 第三方加强内容评估与改动清单、08 掉落物品名称显示排查、09 轻量本地架构原理、10 经济自循环合集概率提升改法、11 Squirrel/NUT API 清单、12 pvfStudio2 Web API、13 PVF 加解密机制、14 PVF 文本本地化机制）
 - 可复用脚本：`scripts/`（`compare_pvf_exports.py`、`npk_inspect.py`、`export_nut_api.py` 从工具库导出 Squirrel API 清单）
 
 ## 约定与注意事项

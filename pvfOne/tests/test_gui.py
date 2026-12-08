@@ -17,13 +17,14 @@ from tests.test_pvf_core import SAMPLE_PVF, TARGET
 
 class TestDirNames(unittest.TestCase):
     def test_known_dir_depth0(self):
-        self.assertEqual(dir_display('equipment', 0), 'equipment · 装备')
-        self.assertEqual(dir_display('etc', 0), 'etc · 杂项配置')
-        self.assertEqual(dir_display('character', 0), 'character · 角色')
+        # 说明要具体解释职责，不是笼统标签
+        self.assertEqual(dir_display('equipment', 0), 'equipment · 装备 · 武器防装属性与装扮')
+        self.assertEqual(dir_display('etc', 0), 'etc · 杂项配置 · 掉落概率/难度等玩法参数')
+        self.assertEqual(dir_display('character', 0), 'character · 角色 · 职业基础参数与技能树')
 
     def test_known_subdir(self):
-        self.assertEqual(dir_display('weapon', 1), 'weapon · 武器')
-        self.assertEqual(dir_display('animation', 1), 'animation · 动画')
+        self.assertEqual(dir_display('weapon', 1), 'weapon · 武器 · 按武器类型分类')
+        self.assertEqual(dir_display('animation', 1), 'animation · 动画 · 序列帧动画数据')
 
     def test_unknown_dir(self):
         self.assertEqual(dir_display('xyzunknown', 0), 'xyzunknown')
@@ -32,11 +33,11 @@ class TestDirNames(unittest.TestCase):
         self.assertEqual(file_display('etc/itemdropinfo_monster_hell.etc'),
                          'itemdropinfo_monster_hell.etc · 深渊怪物掉落概率表')
         self.assertEqual(file_display('equipment/equipment.lst'),
-                         'equipment.lst · 装备注册表')
+                         'equipment.lst · 装备注册表 · 装备名到 ID 的映射')
 
     def test_file_display_ext(self):
-        self.assertEqual(file_display('some/random.equ'), 'random.equ · 装备')
-        self.assertEqual(file_display('some/random.skl'), 'random.skl · 技能')
+        self.assertEqual(file_display('some/random.equ'), 'random.equ · 装备定义 · 属性/等级/外观')
+        self.assertEqual(file_display('some/random.skl'), 'random.skl · 技能脚本 · 技能效果与等级参数')
         self.assertEqual(file_display('some/unknown.zzz'), 'unknown.zzz')
 
     def test_ext_color(self):

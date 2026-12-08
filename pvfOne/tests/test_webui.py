@@ -52,6 +52,15 @@ class TestWebUIAssets(unittest.TestCase):
         do_open = text.index("api('/open', 'POST', {path})")
         self.assertLess(show, do_open)
 
+    def test_descriptions_are_specific(self):
+        # 说明列要给具体职责，不是笼统的「目录/文本/注册表」
+        text = INDEX.read_text(encoding='utf-8')
+        self.assertIn('掉落概率/难度等玩法参数', text)
+        self.assertIn('名称映射表/字符串到ID', text)
+        self.assertIn('说明文档/提示', text)
+        self.assertNotIn("'lst':'注册表'", text)
+        self.assertNotIn("'txt':'文本'", text)
+
     def test_no_duplicate_open_button(self):
         # 工具栏不应再放「打开 PVF / 另存为 / 导出文件」，避免与文件菜单重复
         text = INDEX.read_text(encoding='utf-8')

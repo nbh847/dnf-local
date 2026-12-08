@@ -525,8 +525,9 @@ function buildTree(files) {
   }
   return root;
 }
-const CN = {aicharacter:'AI角色',appendage:'状态APD',aura:'光环',character:'角色',common:'公共',creature:'宠物',data:'数据',dungeon:'副本',equipment:'装备',etc:'杂项配置',event:'活动',itemshop:'商城',map:'地图',monster:'怪物',npc:'NPC',passiveobject:'被动对象',pet:'宠物',quest:'任务',region:'地区',sample:'示例',skill:'技能',stackable:'堆叠物',town:'城镇',worldmap:'世界地图',weapon:'武器',animation:'动画',avatar:'装扮',script:'脚本'};
-const EXT = {'.equ':'装备','.skl':'技能','.mob':'怪物','.etc':'配置表','.tbl':'数据表','.lst':'注册表','.ani':'动画','.act':'动作','.atk':'攻击信息','.nut':'脚本','.twn':'城镇','.qst':'任务','.txt':'文本'};
+// 目录/文件说明：解释「具体是干什么的」，不是笼统的类型标签
+const CN = {aicharacter:'AI角色/NPC行为脚本',appendage:'状态APD/增益效果',aura:'光环装扮属性',character:'职业基础参数/技能树',common:'通用基础数据',creature:'宠物属性与技能',data:'通用数据表',dungeon:'地下城地图/难度/掉落',equipment:'武器防装属性与装扮',etc:'掉落概率/难度等玩法参数',event:'限时活动配置',itemshop:'商城物品与礼包',map:'地图布局/关卡/怪物配置',monster:'怪物属性/AI/掉落',npc:'NPC外观/对话/行为',passiveobject:'召唤物/陷阱等实体',pet:'宠物系统数据',quest:'主线支线任务定义',region:'区域与地图分区',sample:'模板与示例',skill:'技能脚本/等级/中文名表',stackable:'消耗品/材料等堆叠物',town:'城镇入口/NPC位置',worldmap:'大地图区域与移动',stagemap:'关卡阶段配置',ui:'UI布局与图标',stringtable:'多语言文本池',weapon:'按武器类型分类',animation:'序列帧动画数据',avatar:'时装外观部件',script:'NUT脚本逻辑',config:'参数设置',image:'图像资源',sound:'声音资源',item:'物品条目',set:'套装组合配置'};
+const EXT = {'.equ':'装备定义/属性外观','.skl':'技能脚本/效果等级','.mob':'怪物定义/属性AI','.npc':'NPC定义/外观行为','.etc':'参数表/掉落难度','.tbl':'数值等级概率表','.lst':'名称映射表/字符串到ID','.chn':'中文文本表(GBK)','.kor':'韩文原文表','.jpn':'日文文本表','.str':'多语言字符串表','.ani':'序列帧动画','.act':'角色动作指令','.atk':'攻击判定与伤害','.nut':'Squirrel脚本','.twn':'城镇入口连接点','.qst':'任务流程与奖励','.txt':'说明文档/提示','.ptl':'特效粒子','.obj':'召唤物/装置定义','.apd':'增益减益状态','.key':'连招/技能键位','.til':'地图瓦片'};
 
 function renderTree() {
   const tree = document.getElementById('tree');
@@ -564,7 +565,7 @@ function makeDir(name, node, depth, fullPath) {
   row.dataset.path = fullPath;
   const indent = `<span class="indent" style="width:${depth*16}px"></span>`;
   const cn = CN[name.toLowerCase()];
-  row.innerHTML = `${indent}<span class="tree-caret">▶</span><span class="tree-icon">📁</span><span class="tree-name">${name}</span><span class="tree-desc">${cn||'目录'}</span>`;
+  row.innerHTML = `${indent}<span class="tree-caret">▶</span><span class="tree-icon">📁</span><span class="tree-name">${name}</span><span class="tree-desc">${cn||'资源目录'}</span>`;
   const children = document.createElement('div');
   children.style.display = 'none';
   let loaded = false;
@@ -599,7 +600,7 @@ function makeFile(path, name, depth) {
   const dot = base.lastIndexOf('.');
   const ext = dot>=0 ? base.slice(dot).toLowerCase() : '';
   const cn = EXT[ext];
-  row.innerHTML = `${indent}<span class="tree-caret"></span><span class="tree-icon">📄</span><span class="tree-name">${base}</span><span class="tree-desc">${cn||'文件'}</span>`;
+  row.innerHTML = `${indent}<span class="tree-caret"></span><span class="tree-icon">📄</span><span class="tree-name">${base}</span><span class="tree-desc">${cn||'数据文件'}</span>`;
   row.onclick = (e) => { e.stopPropagation(); selectRow(row); openFile(path); };
   return row;
 }
