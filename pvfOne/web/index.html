@@ -71,27 +71,30 @@
     height: 50px; background: var(--bg-2); border-bottom: 1px solid var(--border);
     display: flex; align-items: center; padding: 0 16px; gap: 10px;
   }
-  .logo { font-size: 17px; font-weight: 700; color: var(--accent); letter-spacing: .5px; margin-right: 8px; }
+  .logo { font-size: 17px; font-weight: 700; color: var(--accent); letter-spacing: .5px; margin-right: 8px; flex-shrink: 0; }
   .logo span { color: var(--text-dim); font-weight: 400; font-size: 12px; margin-left: 6px; }
+  @media (max-width: 1200px) { .logo span { display: none; } }
   .btn {
     background: var(--bg-3); color: var(--text); border: 1px solid var(--border);
     padding: 7px 14px; border-radius: 6px; cursor: pointer; font-size: 12px;
     font-family: var(--font); transition: all .15s;
+    flex-shrink: 0; white-space: nowrap;
   }
   .btn:hover { background: var(--bg-hover); border-color: var(--accent); }
   .btn.primary { background: var(--accent); color: #101018; border-color: var(--accent); font-weight: 600; }
   .btn.primary:hover { background: var(--accent-2); }
   .btn.active { background: var(--accent); color: #101018; }
-  .search-wrap { display: flex; align-items: center; gap: 6px; margin-left: 16px; }
-  .encoding-label { color: var(--text-dim); font-size: 11px; margin-left: 4px; }
+  .search-wrap { display: flex; align-items: center; gap: 6px; margin-left: 16px; flex: 1; min-width: 0; }
+  .encoding-label { color: var(--text-dim); font-size: 11px; margin-left: 4px; flex-shrink: 0; }
   .search-wrap input {
-    width: 300px; background: var(--bg); color: var(--text); border: 1px solid var(--border);
+    width: 300px; min-width: 80px; flex: 1 1 300px; background: var(--bg); color: var(--text); border: 1px solid var(--border);
     padding: 7px 10px; border-radius: 6px; font-size: 12px; font-family: var(--font); outline: none;
   }
   .search-wrap input:focus { border-color: var(--accent); }
   select {
     background: var(--bg-3); color: var(--text); border: 1px solid var(--border);
     padding: 7px 8px; border-radius: 6px; font-size: 12px; font-family: var(--font); outline: none;
+    flex-shrink: 0; white-space: nowrap;
   }
 
   /* 主布局 */
@@ -423,7 +426,6 @@
         <span class="edit-hint" id="edit-hint" style="display:none">可自由增删内容 · <span id="edit-count"></span> · 保存后用「文件→另存为」生成新 PVF</span>
       </div>
       <div id="viewer">
-        <div id="code-view"></div>
         <div id="edit-wrap" style="display:none;width:100%;height:100%">
           <div id="edit-lines"></div>
           <div id="edit-code-area">
@@ -788,16 +790,21 @@ async function openFile(path) {
       for (let j=0;j<16;j++) { const b=bin.charCodeAt(i+j); if (!isNaN(b)) {hex+=b.toString(16).padStart(2,'0').toUpperCase()+' '; asc+=(b>=32&&b<127)?String.fromCharCode(b):'.';} }
       lines.push(i.toString(16).padStart(8,'0').toUpperCase()+'  '+hex.padEnd(47,' ')+' '+asc);
     }
-    document.getElementById('code-view').textContent = lines.join('\n');
+    document.getElementById('edit-highlight').textContent = lines.join('\n');
+    document.getElementById('edit-lines').textContent = '';  // HEX 无行号
   } else {
-    // PVF 脚本语法高亮（行号 + 标签/字符串/数字/注释着色），skillname 中文旁注
-    document.getElementById('code-view').innerHTML = highlightPVF(r.content, r.cn_map, r.ref_map);
+    // 与编辑页共用同一渲染：语法高亮 + 独立行号列，像素级一致
+    window.__editCnMap = r.cn_map;
+    window.__editRefMap = r.ref_map;
+    document.getElementById('edit-highlight').innerHTML = highlightPVF(r.content, r.cn_map, r.ref_map);
+    const n = r.content.split('\n').length;
+    document.getElementById('edit-lines').textContent = Array.from({length: n}, (_, i) => String(i + 1).padStart(4, ' ')).join('\n');
   }
   v.className = hexMode ? 'hex' : 'syntax';
   const wc = document.getElementById('welcome-view');
   if (wc) wc.style.display = 'none';
-  document.getElementById('code-view').style.display = '';
-  document.getElementById('edit-wrap').style.display = 'none';  // 退出编辑后恢复普通视图
+  document.getElementById('edit-wrap').style.display = 'flex';
+  document.getElementById('code-editor').style.display = 'none';  // 文本页不显示编辑输入框
 }
 
 // PVF 脚本语法高亮：行号 + [标签]红 + `字符串`绿 + 数字蓝 + //注释灰 + <表::键>紫
@@ -989,7 +996,6 @@ function enterEdit() {
   editOriginal = window.__lastContent;
   const v = document.getElementById('viewer');
   v.className = 'editing';
-  document.getElementById('code-view').style.display = 'none';
   const wc = document.getElementById('welcome-view');
   if (wc) wc.style.display = 'none';
   const ta = document.getElementById('code-editor');

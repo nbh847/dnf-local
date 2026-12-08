@@ -84,7 +84,7 @@ class TestWebUIAssets(unittest.TestCase):
         # 文本编辑（pvfUtility 内部编辑器）：编辑/保存/取消按钮 + textarea + write API
         text = INDEX.read_text(encoding='utf-8')
         for token in ['id="tab-edit"', 'id="tab-save"', 'id="tab-cancel"',
-                      'id="code-editor"', 'id="code-view"',
+                      'id="code-editor"',
                       'function enterEdit', 'function exitEdit', 'function saveEdit',
                       "api('/write', 'POST'", 'window.__lastContent']:
             self.assertIn(token, text)
@@ -115,7 +115,9 @@ class TestWebUIAssets(unittest.TestCase):
         self.assertIn("v.className = hexMode ? 'hex' : 'syntax'", text)
         # pvfUtility 样式：引用 <表::键> 解析为 →中文
         self.assertIn('function highlightPVF(content, cnMap, refMap)', text)
-        self.assertIn("getElementById('code-view').innerHTML = highlightPVF(r.content, r.cn_map, r.ref_map)", text)
+        self.assertIn("getElementById('edit-highlight').innerHTML = highlightPVF(r.content, r.cn_map, r.ref_map)", text)
+        # 文本页与编辑页共用同一容器（code-view 已删除）
+        self.assertNotIn('id="code-view"', text)
         self.assertIn('→', text)
 
     def test_cn_inline_render(self):
