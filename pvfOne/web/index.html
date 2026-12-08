@@ -54,6 +54,7 @@
   .menu-dropdown button:hover .key { color: #101018aa; }
   .menu-sep { height: 1px; background: var(--border); margin: 5px 4px; }
   .menu-hint { color: var(--text-dim); font-size: 10px; padding: 4px 10px 2px; max-width: 240px; line-height: 1.5; }
+  .menu-dropdown button.enc-current { color: var(--accent-2); background: var(--bg-hover); }
   .recent-empty-hint { color: var(--text-dim); font-size: 11px; padding: 6px 10px; line-height: 1.5; max-width: 240px; }
   .recent-item {
     display: block; width: 100%; background: none; border: none; color: var(--text);
@@ -82,6 +83,7 @@
   .btn.primary:hover { background: var(--accent-2); }
   .btn.active { background: var(--accent); color: #101018; }
   .search-wrap { display: flex; align-items: center; gap: 6px; margin-left: 16px; }
+  .encoding-label { color: var(--text-dim); font-size: 11px; margin-left: 4px; }
   .search-wrap input {
     width: 300px; background: var(--bg); color: var(--text); border: 1px solid var(--border);
     padding: 7px 10px; border-radius: 6px; font-size: 12px; font-family: var(--font); outline: none;
@@ -295,7 +297,7 @@
     <div class="menu">
       <div class="menu-label">编码</div>
       <div class="menu-dropdown">
-        <div class="menu-hint">文本编码（自动识别出问题时手动切换）</div>
+        <div class="menu-hint" id="encoding-current">当前编码：自动识别</div>
         <button onclick="setEncoding('auto')">自动识别（默认）</button>
         <div class="menu-sep"></div>
         <button onclick="setEncoding('gbk')">CN 中文 GBK</button>
@@ -334,6 +336,7 @@
         <option>.mob</option><option>.lst</option><option>.ani</option>
         <option>.tbl</option><option>.twn</option><option>.nut</option>
       </select>
+      <span class="encoding-label">编码</span>
       <select id="encoding" title="文本解码编码（乱码时切换试试；自动=智能识别中文/韩文）">
         <option value="auto" selected>自动识别</option>
         <option value="gbk">CN 中文(GBK)</option>
@@ -773,11 +776,30 @@ document.getElementById('btn-clear').onclick = clearSearch;
 document.getElementById('search').onkeydown = e => { if(e.key==='Enter') doSearch(false); };
 document.getElementById('path-filter').oninput = renderTree;
 // 切换编码：同步工具栏下拉 + 立即刷新当前文件（工具栏下拉与编码菜单共用）
+// 标出当前选中的编码：菜单项加 ✓，顶部提示显示当前编码
+function markCurrentEncoding() {
+  const sel = document.getElementById('encoding');
+  if (!sel) return;
+  const enc = sel.value;
+  const label = sel.selectedOptions[0] ? sel.selectedOptions[0].text : enc;
+  document.querySelectorAll('#encoding-current ~ button').forEach(btn => {
+    const m = (btn.getAttribute('onclick') || '').match(/setEncoding\('([^']+)'\)/);
+    const isCurrent = m && m[1] === enc;
+    btn.classList.toggle('enc-current', !!isCurrent);
+    btn.childNodes.forEach(n => { if (n.nodeType === 3) n.textContent = n.textContent.replace(/^✓\s*/, ''); });
+    if (isCurrent && btn.firstChild && btn.firstChild.nodeType === 3) {
+      btn.firstChild.textContent = '✓ ' + btn.firstChild.textContent;
+    }
+  });
+  const hint = document.getElementById('encoding-current');
+  if (hint) hint.textContent = '当前编码：' + label;
+}
 async function setEncoding(enc) {
   document.querySelectorAll('.menu').forEach(m => m.classList.remove('open'));
   const sel = document.getElementById('encoding');
   if (!sel) return;
   sel.value = enc;
+  markCurrentEncoding();
   const label = sel.selectedOptions[0] ? sel.selectedOptions[0].text : enc;
   if (currentPath) await openFile(currentPath);
   toast('编码已切换: ' + label);
@@ -900,6 +922,7 @@ api('/status').then(async r => {
   await nextFrame();
   finishOpen(name, r.files);
 });
+markCurrentEncoding();  // 初始化标记默认编码
 </script>
 </body>
 </html>

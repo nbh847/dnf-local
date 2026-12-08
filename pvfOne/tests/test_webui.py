@@ -73,6 +73,12 @@ class TestWebUIAssets(unittest.TestCase):
         self.assertLess(view_start, enc_start)
         self.assertLess(enc_start, tools_start)
         self.assertNotIn("setEncoding('", text[view_start:enc_start])
+        # 当前选中编码要标明：工具栏下拉加「编码」标签，菜单项 ✓ 高亮 + 顶部提示
+        self.assertIn('class="encoding-label"', text)
+        self.assertIn('id="encoding-current"', text)
+        self.assertIn('function markCurrentEncoding', text)
+        self.assertIn('enc-current', text)
+        self.assertIn("markCurrentEncoding();  // 初始化标记默认编码", text)
 
     def test_welcome_layout(self):
         # 欢迎页：产品名弱化到顶部一行，「最近打开」为主角
