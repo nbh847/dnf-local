@@ -24,6 +24,8 @@ class TestAPI(unittest.TestCase):
     def setUpClass(cls):
         if not SAMPLE_PVF.exists():
             raise unittest.SkipTest(f'样本 PVF 不存在: {SAMPLE_PVF}')
+        # 备份用户真实「最近打开」记录，测试结束恢复，避免污染使用状态
+        cls._recent_backup = api.RECENT_FILE.read_bytes() if api.RECENT_FILE.exists() else None
         cls.srv = ThreadingHTTPServer(('127.0.0.1', 0), api.Handler)
         cls.port = cls.srv.server_address[1]
         cls.thread = threading.Thread(target=cls.srv.serve_forever, daemon=True)
@@ -38,6 +40,12 @@ class TestAPI(unittest.TestCase):
         cls.srv.shutdown()
         cls.srv.server_close()
         cls.thread.join(timeout=5)
+        if cls._recent_backup is None:
+            if api.RECENT_FILE.exists():
+                api.RECENT_FILE.unlink()
+        else:
+            api.RECENT_DIR.mkdir(parents=True, exist_ok=True)
+            api.RECENT_FILE.write_bytes(cls._recent_backup)
 
     def setUp(self):
         api._state['pvf'] = None
