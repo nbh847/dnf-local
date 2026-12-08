@@ -39,6 +39,19 @@ class TestWebUIAssets(unittest.TestCase):
         for m in ['文件', '编辑', '视图', '工具', '帮助']:
             self.assertIn(f'>{m}<', text)
 
+    def test_loading_transition(self):
+        # 打开 PVF 的丝滑加载过渡：遮罩元素 + 阶段控制函数 + 淡入
+        text = INDEX.read_text(encoding='utf-8')
+        for token in ['id="loading-overlay"', 'loading-spinner', 'loading-stage',
+                      'loading-skeleton', 'function showLoading', 'function setLoadingStage',
+                      'function hideLoading', 'function finishOpen', 'function nextFrame',
+                      "classList.add('fade-in')"]:
+            self.assertIn(token, text)
+        # 打开流程必须先显示遮罩再请求 /api/open
+        show = text.index('showLoading(name')
+        do_open = text.index("api('/open', 'POST', {path})")
+        self.assertLess(show, do_open)
+
     def test_no_duplicate_open_button(self):
         # 工具栏不应再放「打开 PVF / 另存为 / 导出文件」，避免与文件菜单重复
         text = INDEX.read_text(encoding='utf-8')
