@@ -286,9 +286,14 @@
         <button onclick="setView(true)">HEX 十六进制</button>
         <div class="menu-sep"></div>
         <button onclick="collapseAll()">折叠全部目录</button>
-        <div class="menu-sep"></div>
+      </div>
+    </div>
+    <div class="menu">
+      <div class="menu-label">编码</div>
+      <div class="menu-dropdown">
         <div class="menu-hint">文本编码（自动识别出问题时手动切换）</div>
         <button onclick="setEncoding('auto')">自动识别（默认）</button>
+        <div class="menu-sep"></div>
         <button onclick="setEncoding('gbk')">CN 中文 GBK</button>
         <button onclick="setEncoding('cp949')">KR 韩文</button>
         <button onclick="setEncoding('big5')">TW 繁体 Big5</button>
@@ -761,8 +766,7 @@ document.getElementById('btn-search-content').onclick = () => doSearch(true);
 document.getElementById('btn-clear').onclick = clearSearch;
 document.getElementById('search').onkeydown = e => { if(e.key==='Enter') doSearch(false); };
 document.getElementById('path-filter').oninput = renderTree;
-// 切换编码：重新按新编码渲染当前文件（pvfUtility 同款功能）
-// 切换编码：同步工具栏下拉 + 立即刷新当前文件（工具栏下拉与视图菜单共用）
+// 切换编码：同步工具栏下拉 + 立即刷新当前文件（工具栏下拉与编码菜单共用）
 async function setEncoding(enc) {
   document.querySelectorAll('.menu').forEach(m => m.classList.remove('open'));
   const sel = document.getElementById('encoding');

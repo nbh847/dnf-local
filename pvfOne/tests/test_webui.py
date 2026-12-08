@@ -36,7 +36,7 @@ class TestWebUIAssets(unittest.TestCase):
 
     def test_has_menubar(self):
         text = INDEX.read_text(encoding='utf-8')
-        for m in ['文件', '编辑', '视图', '工具', '帮助']:
+        for m in ['文件', '编辑', '视图', '编码', '工具', '帮助']:
             self.assertIn(f'>{m}<', text)
 
     def test_loading_transition(self):
@@ -66,6 +66,13 @@ class TestWebUIAssets(unittest.TestCase):
         for enc in ['auto', 'gbk', 'cp949', 'big5', 'shift_jis', 'utf-8', 'utf-16le']:
             self.assertIn(f"setEncoding('{enc}')", text)
         self.assertIn('if (currentPath) await openFile(currentPath)', text)
+        # 编码是独立顶级菜单（在视图与工具之间，不在视图菜单里）
+        view_start = text.index('<div class="menu-label">视图</div>')
+        enc_start = text.index('<div class="menu-label">编码</div>')
+        tools_start = text.index('<div class="menu-label">工具</div>')
+        self.assertLess(view_start, enc_start)
+        self.assertLess(enc_start, tools_start)
+        self.assertNotIn("setEncoding('", text[view_start:enc_start])
 
     def test_resizable_sidebar(self):
         # 侧边栏可拖动调宽：初始 330px，分隔条 + 拖动逻辑 + 双击复位
