@@ -74,6 +74,17 @@ class TestWebUIAssets(unittest.TestCase):
         self.assertLess(enc_start, tools_start)
         self.assertNotIn("setEncoding('", text[view_start:enc_start])
 
+    def test_welcome_layout(self):
+        # 欢迎页：产品名弱化到顶部一行，「最近打开」为主角
+        text = INDEX.read_text(encoding='utf-8')
+        self.assertIn('welcome-brand', text)
+        self.assertIn('wb-title', text)
+        self.assertIn('wb-sub', text)
+        brand = text.index('class="welcome-brand"')
+        section = text.index('class="welcome-section"')
+        self.assertLess(brand, section)  # 产品名在最近打开之前（顶部一行）
+        self.assertNotIn('welcome-logo', text)  # 旧的大图标样式已移除
+
     def test_resizable_sidebar(self):
         # 侧边栏可拖动调宽：初始 330px，分隔条 + 拖动逻辑 + 双击复位
         text = INDEX.read_text(encoding='utf-8')
