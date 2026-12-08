@@ -190,26 +190,26 @@
   .content-title { font-size: 14px; font-weight: 600; color: var(--text); word-break: break-all; }
   .content-meta { color: var(--text-dim); font-size: 11px; margin-top: 5px; display: flex; gap: 14px; flex-wrap: wrap; }
   .content-meta b { color: var(--accent-2); font-weight: 500; }
-  .viewer-tabs { display: flex; gap: 4px; padding: 6px 12px 0; background: #e8e8e8; border-bottom: 1px solid #d0d0d0; }
+  .viewer-tabs { display: flex; gap: 4px; padding: 8px 18px 0; background: var(--bg-2); }
   .viewer-tabs .btn { padding: 5px 12px; font-size: 11px; }
   #viewer {
-    flex: 1; overflow: auto; padding: 0; background: #ffffff;
+    flex: 1; overflow: auto; padding: 0; background: var(--bg);
     font-family: Consolas, "Courier New", monospace; font-size: 13px; line-height: 20px;
-    white-space: pre-wrap; word-break: break-all; color: #1a1a1a;
+    white-space: pre-wrap; word-break: break-all; color: var(--text);
   }
-  #viewer.hex { white-space: pre; color: #1a1a1a; }
-  /* PVF 脚本语法高亮（仿 pvfUtility：浅色编辑器 + 行号列） */
+  #viewer.hex { white-space: pre; color: var(--green); }
+  /* PVF 脚本语法高亮（深色主题 + 行号列） */
   #viewer.syntax { white-space: pre; line-height: 20px; }
   .ln {
-    color: #888; background: #f2f2f2; user-select: none;
+    color: #6a6a85; background: var(--bg-2); user-select: none;
     display: inline-block; width: 42px; padding-right: 8px; text-align: right;
-    margin-right: 10px; border-right: 1px solid #e5e5e5;
+    margin-right: 10px; border-right: 1px solid var(--border);
   }
-  .s-tag { color: #d40000; }
-  .s-str { color: #008000; }
-  .s-num { color: #0000ff; }
-  .s-ref { color: #a0a0a0; }
-  .s-comment { color: #808080; font-style: italic; }
+  .s-tag { color: #ff7b8a; }
+  .s-str { color: #6ddba0; }
+  .s-num { color: #8ab4ff; }
+  .s-ref { color: #9a9ab5; }
+  .s-comment { color: #6f6f8a; font-style: italic; }
   /* skillname*.lst：韩文原文 + 旁边中文名（不同样式，不替代原文） */
   #viewer.with-cn { line-height: 1.9; }
   .cn-orig { color: var(--text); }
